@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthJustice — Patient Protection Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,800;1,9..144,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --p:#1d6ef5;--p2:#3b82f6;--p3:#93c5fd;--p4:#dbeafe;
+  --g:#047857;--g2:#10b981;--g3:#6ee7b7;
+  --r:#c81e1e;--r2:#ef4444;--r3:#fca5a5;
+  --y:#b45309;--y2:#f59e0b;--y3:#fde68a;
+  --bg:#060d1f;--bg2:#0b1528;--bg3:#111e36;--bg4:#172240;
+  --card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.07);--card3:rgba(255,255,255,0.10);
+  --border:rgba(99,140,230,0.13);--border2:rgba(99,140,230,0.28);--border3:rgba(99,140,230,0.45);
+  --text:#eef2ff;--sub:#94a3b8;--muted:#546078;
+  --ff:'Outfit',sans-serif;--fh:'Fraunces',serif;
+  --rad:12px;--rad2:18px;--rad3:24px;
+  --sh:0 8px 32px rgba(0,0,0,0.5);
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* BG SYSTEM */
+.bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.55;}
+.orb1{width:900px;height:900px;background:radial-gradient(circle,rgba(29,110,245,0.12),transparent 65%);top:-300px;right:-200px;animation:orbFloat 20s ease-in-out infinite;}
+.orb2{width:700px;height:700px;background:radial-gradient(circle,rgba(4,120,87,0.10),transparent 65%);bottom:-200px;left:-150px;animation:orbFloat 25s ease-in-out infinite reverse;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(29,110,245,0.07),transparent 65%);top:50%;left:40%;animation:orbFloat 17s ease-in-out infinite 3s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-50px) scale(1.05);}66%{transform:translate(-20px,30px) scale(.95);}}
+.grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(99,140,230,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(99,140,230,0.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.noise{position:fixed;inset:0;z-index:0;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:66px;background:rgba(6,13,31,0.82);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border);}
+.nav-inner{max-width:1400px;margin:0 auto;height:100%;display:flex;align-items:center;padding:0 1.75rem;gap:1rem;}
+.logo{display:flex;align-items:center;gap:.7rem;cursor:pointer;flex-shrink:0;text-decoration:none;}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,#1d6ef5,#10b981);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 20px rgba(29,110,245,.3);}
+.logo-name{font-family:var(--fh);font-size:1.15rem;font-weight:800;letter-spacing:-.02em;color:var(--text);}
+.logo-name b{color:#60a5fa;}
+.nav-tabs{display:flex;gap:1px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:11px;padding:3px;overflow-x:auto;flex:1;max-width:780px;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.ntab{white-space:nowrap;padding:.38rem .9rem;border-radius:8px;font-size:.76rem;font-weight:600;color:var(--sub);cursor:pointer;transition:all .2s;border:none;background:none;font-family:var(--ff);letter-spacing:.01em;}
+.ntab:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.ntab.on{background:linear-gradient(135deg,rgba(29,110,245,.9),rgba(16,185,129,.6));color:#fff;box-shadow:0 2px 12px rgba(29,110,245,.3);}
+.nav-right{display:flex;align-items:center;gap:.6rem;margin-left:auto;flex-shrink:0;}
+.lang-sw{display:flex;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+.lbtn{padding:.32rem .7rem;font-size:.72rem;font-weight:700;cursor:pointer;border:none;background:none;color:var(--sub);font-family:var(--ff);transition:all .2s;}
+.lbtn.on{background:var(--p2);color:#fff;}
+.sos-btn{background:linear-gradient(135deg,#c81e1e,#ef4444);color:#fff;border:none;border-radius:9px;padding:.38rem .95rem;font-size:.74rem;font-weight:700;cursor:pointer;font-family:var(--ff);display:flex;align-items:center;gap:.35rem;box-shadow:0 4px 16px rgba(220,38,38,.35);animation:sosPulse 2.5s infinite;}
+@keyframes sosPulse{0%,100%{box-shadow:0 4px 16px rgba(220,38,38,.35);}50%{box-shadow:0 4px 28px rgba(220,38,38,.65);}}
+
+/* PAGES */
+.pg{display:none;min-height:calc(100vh - 66px);padding-top:66px;}
+.pg.on{display:block;}
+
+/* ═══ HOME HERO ═══ */
+.home-hero{position:relative;min-height:calc(100vh - 66px);display:flex;align-items:center;overflow:hidden;}
+.hero-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:brightness(.22) saturate(1.3);}
+.hero-bg-overlay{position:absolute;inset:0;background:linear-gradient(105deg,rgba(6,13,31,.97) 45%,rgba(6,13,31,.7) 70%,rgba(6,13,31,.4) 100%);}
+.hero-bg-bottom{position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,var(--bg),transparent);}
+.home-inner{position:relative;z-index:2;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;padding:4rem 1.75rem;}
+.hero-left{}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;background:rgba(29,110,245,.1);border:1px solid rgba(29,110,245,.22);color:#93c5fd;padding:.38rem 1rem;border-radius:100px;font-size:.72rem;font-weight:700;margin-bottom:1.5rem;letter-spacing:.06em;text-transform:uppercase;}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#10b981;animation:blink 1.8s infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.2;transform:scale(.7);}}
+.hero-h1{font-family:var(--fh);font-size:3.8rem;font-weight:800;line-height:1.03;letter-spacing:-.03em;margin-bottom:1.5rem;}
+.hero-h1 .gr{background:linear-gradient(130deg,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-h1 em{font-style:italic;font-weight:300;color:rgba(238,242,255,.7);}
+.hero-p{color:var(--sub);font-size:1rem;line-height:1.85;margin-bottom:2.25rem;max-width:520px;font-weight:400;}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;}
+.hero-trust{display:flex;gap:1.5rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);}
+.trust-item{display:flex;align-items:center;gap:.45rem;}
+.trust-n{font-family:var(--fh);font-size:1.3rem;font-weight:800;color:#60a5fa;}
+.trust-l{font-size:.72rem;color:var(--sub);line-height:1.35;}
+
+/* HERO RIGHT — Floating Cards */
+.hero-right{position:relative;}
+.hero-img-stack{position:relative;}
+.hero-main-img{width:100%;height:380px;object-fit:cover;border-radius:var(--rad3);display:block;border:1px solid var(--border2);box-shadow:0 32px 80px rgba(0,0,0,.7);}
+.hero-img-wrap{position:relative;border-radius:var(--rad3);overflow:hidden;}
+.hero-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,13,31,.85) 0%,rgba(6,13,31,.2) 50%,transparent 70%);}
+.float-card{position:absolute;background:rgba(11,21,40,.92);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:14px;padding:.75rem 1rem;animation:floatCard 4s ease-in-out infinite;}
+.fc1{top:-18px;left:-18px;animation-delay:0s;}
+.fc2{bottom:60px;right:-18px;animation-delay:1.3s;}
+.fc3{bottom:-18px;left:30px;animation-delay:.7s;}
+@keyframes floatCard{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.fc-inner{display:flex;align-items:center;gap:.6rem;}
+.fc-ico{font-size:1.2rem;}
+.fc-text h5{font-size:.72rem;font-weight:700;color:var(--text);}
+.fc-text p{font-size:.65rem;color:var(--sub);margin-top:.05rem;}
+.fc-badge{display:inline-block;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.25);color:#34d399;border-radius:100px;font-size:.6rem;font-weight:700;padding:.1rem .5rem;margin-top:.2rem;}
+.fc-badge-r{background:rgba(29,110,245,.15);border-color:rgba(29,110,245,.25);color:#93c5fd;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.68rem 1.35rem;border-radius:var(--rad);font-family:var(--ff);font-weight:600;font-size:.85rem;cursor:pointer;transition:all .22s;border:none;text-decoration:none;letter-spacing:.01em;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:linear-gradient(135deg,#1d6ef5,#2563eb);color:#fff;box-shadow:0 4px 20px rgba(29,110,245,.3);}
+.btn-p:hover{background:linear-gradient(135deg,#2563eb,#3b82f6);box-shadow:0 8px 30px rgba(29,110,245,.5);transform:translateY(-1px);}
+.btn-g{background:linear-gradient(135deg,#047857,#059669);color:#fff;box-shadow:0 4px 16px rgba(4,120,87,.25);}
+.btn-g:hover{background:linear-gradient(135deg,#059669,#10b981);transform:translateY(-1px);}
+.btn-r{background:linear-gradient(135deg,#c81e1e,#ef4444);color:#fff;}
+.btn-r:hover{box-shadow:0 6px 20px rgba(220,38,38,.4);transform:translateY(-1px);}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border2);}
+.btn-ghost:hover{background:rgba(255,255,255,.08);border-color:var(--border3);transform:translateY(-1px);}
+.btn-sm{padding:.4rem .9rem;font-size:.76rem;}
+.btn-lg{padding:.85rem 1.85rem;font-size:.95rem;}
+.btn-block{width:100%;justify-content:center;}
+
+/* FEATURES */
+.home-features{padding:5rem 1.75rem;}
+.sec-wrap{max-width:1400px;margin:0 auto;}
+.sec-head{text-align:center;margin-bottom:3rem;}
+.sec-tag{display:inline-block;background:rgba(29,110,245,.1);border:1px solid rgba(29,110,245,.2);color:#93c5fd;padding:.3rem .9rem;border-radius:100px;font-size:.7rem;font-weight:700;margin-bottom:.85rem;letter-spacing:.07em;text-transform:uppercase;}
+.sec-h{font-family:var(--fh);font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.75rem;line-height:1.1;}
+.sec-sub{color:var(--sub);font-size:.9rem;max-width:500px;margin:0 auto;line-height:1.75;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;}
+.feat-box{background:var(--card);border:1px solid var(--border);border-radius:var(--rad2);padding:1.6rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.feat-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(29,110,245,.07),transparent 60%);opacity:0;transition:.3s;}
+.feat-box:hover{transform:translateY(-6px);border-color:var(--border2);box-shadow:0 20px 50px rgba(0,0,0,.4);}
+.feat-box:hover::before{opacity:1;}
+.ficon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem;}
+.fi-b{background:rgba(29,110,245,.15);box-shadow:0 0 0 1px rgba(29,110,245,.2);}
+.fi-g{background:rgba(4,120,87,.15);box-shadow:0 0 0 1px rgba(4,120,87,.2);}
+.fi-r{background:rgba(200,30,30,.15);box-shadow:0 0 0 1px rgba(200,30,30,.2);}
+.fi-y{background:rgba(180,83,9,.15);box-shadow:0 0 0 1px rgba(180,83,9,.2);}
+.fi-v{background:rgba(109,40,217,.15);box-shadow:0 0 0 1px rgba(109,40,217,.2);}
+.fi-t{background:rgba(13,148,136,.15);box-shadow:0 0 0 1px rgba(13,148,136,.2);}
+.feat-box h3{font-size:.92rem;font-weight:700;margin-bottom:.4rem;letter-spacing:-.01em;}
+.feat-box p{color:var(--sub);font-size:.79rem;line-height:1.65;}
+.feat-arr{position:absolute;top:1.4rem;right:1.4rem;color:var(--p2);opacity:0;transform:translateX(-8px);transition:.25s;font-size:.85rem;}
+.feat-box:hover .feat-arr{opacity:1;transform:none;}
+
+/* HOSPITAL PREVIEW */
+.home-hosps{padding:0 1.75rem 5rem;}
+.hosp-preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;}
+.hs-card{border-radius:var(--rad2);overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all .28s;background:var(--card);}
+.hs-card:hover{transform:translateY(-5px);border-color:var(--border2);box-shadow:0 16px 48px rgba(0,0,0,.5);}
+.hs-img-wrap{position:relative;height:170px;overflow:hidden;}
+.hs-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s;}
+.hs-card:hover .hs-img{transform:scale(1.07);}
+.hs-img-fade{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,13,31,.9) 0%,transparent 55%);}
+.hs-tag{position:absolute;top:.65rem;left:.65rem;font-size:.63rem;font-weight:700;padding:.22rem .65rem;border-radius:100px;}
+.ht-g{background:rgba(4,120,87,.25);color:#6ee7b7;border:1px solid rgba(4,120,87,.3);}
+.ht-b{background:rgba(29,110,245,.25);color:#93c5fd;border:1px solid rgba(29,110,245,.3);}
+.ht-v{background:rgba(109,40,217,.25);color:#c4b5fd;border:1px solid rgba(109,40,217,.3);}
+.hs-body{padding:1rem;}
+.hs-name{font-weight:700;font-size:.9rem;margin-bottom:.2rem;}
+.hs-loc{font-size:.72rem;color:var(--sub);margin-bottom:.35rem;}
+.hs-rating{color:var(--y2);font-size:.72rem;font-weight:600;margin-bottom:.28rem;}
+.hs-cost{font-size:.72rem;color:var(--g2);font-weight:600;}
+.hs-availability{display:flex;gap:.4rem;margin-top:.55rem;flex-wrap:wrap;}
+.avail-pill{display:flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:600;padding:.18rem .55rem;border-radius:100px;}
+.avail-green{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.2);}
+.avail-red{background:rgba(220,38,38,.1);color:#f87171;border:1px solid rgba(220,38,38,.15);}
+.avail-yellow{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.15);}
+.avail-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+/* PAGE WRAPPER */
+.pg-wrap{max-width:1200px;margin:0 auto;padding:2.5rem 1.75rem 5rem;}
+.pg-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--sub);font-size:.78rem;cursor:pointer;margin-bottom:1.5rem;transition:color .2s;font-weight:500;}
+.pg-back:hover{color:var(--p2);}
+.pg-title{font-family:var(--fh);font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.5rem;}
+.pg-sub{color:var(--sub);font-size:.88rem;line-height:1.75;margin-bottom:2.25rem;max-width:600px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad2);padding:1.6rem;}
+.card+.card{margin-top:1.1rem;}
+.card-title{font-size:.95rem;font-weight:700;margin-bottom:.4rem;letter-spacing:-.01em;}
+.card-sub{color:var(--sub);font-size:.8rem;margin-bottom:1.35rem;line-height:1.65;}
+
+/* FORM */
+.fg{margin-bottom:1.1rem;}
+.flbl{display:block;font-size:.7rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.45rem;}
+.finp,.fsel,.ftxt{width:100%;background:rgba(255,255,255,.03);border:1.5px solid var(--border);border-radius:var(--rad);padding:.68rem 1rem;font-family:var(--ff);font-size:.875rem;color:var(--text);outline:none;transition:all .2s;}
+.finp::placeholder,.ftxt::placeholder{color:var(--muted);}
+.finp:focus,.fsel:focus,.ftxt:focus{border-color:var(--p2);box-shadow:0 0 0 3px rgba(59,130,246,.1);background:rgba(255,255,255,.05);}
+.fsel option{background:var(--bg2);}
+.ftxt{resize:vertical;min-height:95px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.ffile{border:1.5px dashed var(--border);border-radius:var(--rad);padding:1.35rem;text-align:center;cursor:pointer;transition:all .2s;}
+.ffile:hover,.ffile.has-file{border-color:var(--p2);background:rgba(29,110,245,.04);}
+.ffile input{display:none;}
+.ffile-ico{font-size:1.5rem;margin-bottom:.35rem;}
+.ffile-txt{font-size:.78rem;color:var(--sub);}
+.fprev{display:none;margin-top:.55rem;background:rgba(29,110,245,.06);border:1px solid var(--border);border-radius:9px;padding:.55rem .8rem;font-size:.78rem;align-items:center;justify-content:space-between;gap:.5rem;}
+.fprev.on{display:flex;}
+
+/* ALERTS */
+.al{border-radius:var(--rad);padding:1.1rem 1.35rem;margin-bottom:.8rem;}
+.al h4{font-size:.88rem;font-weight:700;margin-bottom:.32rem;}
+.al p{font-size:.8rem;line-height:1.65;opacity:.92;}
+.al-r{background:rgba(200,30,30,.1);border:1px solid rgba(200,30,30,.22);color:#fca5a5;}
+.al-r h4{color:#ef4444;}
+.al-y{background:rgba(180,83,9,.1);border:1px solid rgba(180,83,9,.22);color:#fde68a;}
+.al-y h4{color:#f59e0b;}
+.al-g{background:rgba(4,120,87,.1);border:1px solid rgba(4,120,87,.22);color:#6ee7b7;}
+.al-g h4{color:#10b981;}
+
+/* DIVIDER */
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1.4rem 0;}
+
+/* TAGS */
+.tag{display:inline-block;padding:.18rem .65rem;border-radius:100px;font-size:.67rem;font-weight:700;}
+.tag-g{background:rgba(4,120,87,.12);color:var(--g2);border:1px solid rgba(4,120,87,.2);}
+.tag-b{background:rgba(29,110,245,.12);color:var(--p3);border:1px solid rgba(29,110,245,.2);}
+.tag-r{background:rgba(200,30,30,.1);color:#f87171;border:1px solid rgba(200,30,30,.15);}
+
+/* ═══ HOSPITAL MODAL ═══ */
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1.5rem;animation:fadeIn .2s ease;}
+.modal-overlay.on{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rad3);width:100%;max-width:820px;max-height:90vh;overflow-y:auto;animation:modalIn .28s cubic-bezier(.22,1,.36,1);}
+.modal-box::-webkit-scrollbar{width:4px;}
+.modal-box::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(20px);}to{opacity:1;transform:none;}}
+.modal-img{width:100%;height:220px;object-fit:cover;display:block;}
+.modal-img-wrap{position:relative;overflow:hidden;border-radius:var(--rad3) var(--rad3) 0 0;}
+.modal-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--bg2),transparent 60%);}
+.modal-img-badges{position:absolute;bottom:1rem;left:1.25rem;display:flex;gap:.5rem;flex-wrap:wrap;}
+.modal-body{padding:1.75rem;}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;}
+.modal-close{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--sub);font-size:.8rem;transition:all .2s;font-family:var(--ff);}
+.modal-close:hover{background:rgba(255,255,255,.12);color:var(--text);}
+.modal-title{font-family:var(--fh);font-size:1.5rem;font-weight:800;margin-bottom:.25rem;}
+.modal-loc{color:var(--sub);font-size:.82rem;margin-bottom:.6rem;}
+.modal-rating{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;}
+.modal-sections{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem;}
+.msec{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rad2);padding:1.25rem;}
+.msec-title{font-size:.76rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem;}
+.bed-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
+.bed-label{font-size:.8rem;color:var(--text);}
+.bed-bar{flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:3px;margin:0 .75rem;overflow:hidden;}
+.bed-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+.bed-count{font-size:.72rem;font-weight:700;min-width:55px;text-align:right;}
+.bed-avail{color:#34d399;background:rgba(16,185,129,.12);}
+.bed-limited{color:#fbbf24;background:rgba(245,158,11,.12);}
+.bed-full{color:#f87171;background:rgba(220,38,38,.1);}
+.blood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;}
+.blood-chip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:.5rem .3rem;text-align:center;}
+.blood-type{font-size:.78rem;font-weight:800;font-family:var(--fh);}
+.blood-status{font-size:.58rem;font-weight:700;margin-top:.15rem;}
+.bs-ok{color:#34d399;}
+.bs-low{color:#fbbf24;}
+.bs-no{color:#f87171;}
+.modal-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.75rem;}
+.mig-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.75rem;}
+.mig-label{font-size:.65rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;}
+.mig-value{font-size:.82rem;font-weight:600;color:var(--text);}
+.modal-reviews{margin-top:1.25rem;}
+.review-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.85rem;margin-bottom:.6rem;}
+.review-name{font-size:.72rem;font-weight:700;color:var(--p3);margin-bottom:.2rem;}
+.review-text{font-size:.78rem;color:var(--sub);line-height:1.6;}
+.modal-actions{display:flex;gap:.75rem;margin-top:1.75rem;flex-wrap:wrap;}
+
+/* ═══ INJURY PAGE ═══ */
+.inj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.35rem;}
+.inj-btn{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:.95rem .5rem;text-align:center;cursor:pointer;transition:all .22s;display:flex;flex-direction:column;align-items:center;gap:.35rem;}
+.inj-btn:hover{border-color:var(--p2);transform:translateY(-2px);}
+.inj-btn.on{border-color:var(--p2);background:rgba(29,110,245,.08);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.inj-em{font-size:1.6rem;}
+.inj-lbl{font-size:.72rem;font-weight:700;color:var(--sub);}
+.inj-btn.on .inj-lbl{color:var(--p2);}
+.sev-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.35rem;}
+.sev-btn{background:var(--card);border:1.5px solid var(--border);border-radius:100px;padding:.42rem 1.1rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--sub);font-family:var(--ff);}
+.sev-btn.s-m.on{background:rgba(180,83,9,.15);border-color:var(--y2);color:var(--y2);}
+.sev-btn.s-mod.on{background:rgba(249,115,22,.15);border-color:#f97316;color:#f97316;}
+.sev-btn.s-s.on{background:rgba(200,30,30,.15);border-color:var(--r2);color:var(--r2);}
+.result-panel{display:none;background:rgba(29,110,245,.05);border:1px solid rgba(29,110,245,.18);border-radius:var(--rad2);padding:1.6rem;margin-top:1.35rem;}
+.result-panel.on{display:block;animation:fadeUp .35s ease;}
+.rp-title{font-weight:700;font-size:.92rem;color:var(--p3);margin-bottom:1rem;}
+.step-list{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin-bottom:1.1rem;}
+.step-item{display:flex;gap:.65rem;align-items:flex-start;font-size:.83rem;line-height:1.58;}
+.step-n{width:22px;height:22px;border-radius:50%;background:var(--p2);color:#fff;font-size:.64rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.surgery-verdict{background:rgba(4,120,87,.08);border:1px solid rgba(4,120,87,.2);border-radius:var(--rad);padding:.95rem 1.1rem;margin:.8rem 0;font-size:.82rem;color:#6ee7b7;}
+.surgery-verdict strong{color:#10b981;}
+.warn-strip{background:rgba(200,30,30,.1);border:1px solid rgba(200,30,30,.2);border-radius:var(--rad);padding:.8rem 1.1rem;font-size:.8rem;color:#fca5a5;display:flex;align-items:flex-start;gap:.55rem;}
+
+/* ═══ DOCTORS ═══ */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1.1rem;}
+.doc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad2);padding:1.45rem;transition:all .22s;}
+.doc-card:hover{transform:translateY(-3px);border-color:var(--border2);}
+.doc-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex-shrink:0;}
+.doc-top{display:flex;gap:.9rem;align-items:center;margin-bottom:.9rem;}
+.doc-nm{font-weight:700;font-size:.9rem;letter-spacing:-.01em;}
+.doc-sp{font-size:.72rem;color:var(--sub);margin-top:.1rem;}
+.doc-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:700;padding:.22rem .7rem;border-radius:100px;margin-bottom:.9rem;}
+.ds-on{background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.2);}
+.ds-off{background:rgba(220,38,38,.08);color:#f87171;border:1px solid rgba(220,38,38,.15);}
+.sd{width:5px;height:5px;border-radius:50%;}
+.sd-g{background:#10b981;animation:blink 2s infinite;}
+.sd-r{background:#ef4444;}
+.doc-acts{display:flex;gap:.45rem;}
+.doc-act{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:.52rem;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text);font-family:var(--ff);}
+.doc-act:hover{background:var(--p);border-color:var(--p);color:#fff;}
+.mbbs-badge{background:rgba(109,40,217,.12);color:#c4b5fd;border:1px solid rgba(109,40,217,.2);border-radius:100px;padding:.12rem .5rem;font-size:.64rem;font-weight:700;margin-left:.3rem;}
+
+/* ═══ HOSPITALS FULL ═══ */
+.hosp-filter-bar{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.hfbtn{background:var(--card);border:1px solid var(--border);border-radius:100px;padding:.38rem 1rem;font-size:.76rem;font-weight:600;cursor:pointer;color:var(--sub);font-family:var(--ff);transition:all .2s;}
+.hfbtn:hover{border-color:var(--border2);}
+.hfbtn.on{background:linear-gradient(135deg,rgba(29,110,245,.9),rgba(16,185,129,.7));color:#fff;border-color:transparent;}
+.full-hosp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1.1rem;}
+.fhc{background:var(--card);border:1px solid var(--border);border-radius:var(--rad2);overflow:hidden;transition:all .26s;cursor:pointer;}
+.fhc:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 16px 50px rgba(0,0,0,.45);}
+.fhc-img{height:155px;position:relative;overflow:hidden;}
+.fhc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .42s;}
+.fhc:hover .fhc-img img{transform:scale(1.07);}
+.fhc-fade{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,13,31,.85)0%,transparent 55%);}
+.fhc-badge{position:absolute;top:.55rem;left:.55rem;font-size:.62rem;font-weight:700;padding:.2rem .6rem;border-radius:100px;}
+.fhc-body{padding:1.05rem;}
+.fhc-name{font-weight:700;font-size:.9rem;margin-bottom:.2rem;}
+.fhc-loc{font-size:.72rem;color:var(--sub);margin-bottom:.4rem;}
+.fhc-stars{color:var(--y2);font-size:.72rem;margin-bottom:.28rem;}
+.fhc-cost{font-size:.72rem;color:var(--g2);font-weight:600;margin-bottom:.65rem;}
+.fhc-avail{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.75rem;}
+.fhc-detail-btn{width:100%;background:rgba(29,110,245,.08);border:1px solid rgba(29,110,245,.2);border-radius:9px;padding:.48rem;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--p3);font-family:var(--ff);transition:all .2s;}
+.fhc-detail-btn:hover{background:rgba(29,110,245,.15);}
+.review-row{border-top:1px solid var(--border);padding-top:.65rem;margin-top:.4rem;}
+.review-inp{display:flex;gap:.3rem;margin-top:.45rem;}
+.review-star-row{display:flex;gap:.2rem;margin-top:.3rem;}
+.star-btn{background:none;border:none;font-size:1.1rem;cursor:pointer;opacity:.35;transition:all .15s;}
+.star-btn.lit{opacity:1;}
+.review-mini{font-size:.7rem;color:var(--sub);margin-top:.28rem;font-style:italic;line-height:1.5;}
+
+/* ═══ COMPLAINT ═══ */
+.c-done{display:none;text-align:center;padding:2.5rem;}
+.c-done.on{display:block;animation:fadeUp .35s ease;}
+.c-check{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--g2));margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 8px 30px rgba(29,110,245,.35);}
+
+/* ═══ FUND ═══ */
+.fund-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:1.1rem;}
+.fund-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad2);padding:1.45rem;text-align:center;transition:all .22s;}
+.fund-card:hover{transform:translateY(-3px);border-color:var(--border2);}
+.fund-ico{font-size:2.2rem;margin-bottom:.7rem;}
+.fund-card h3{font-size:.88rem;font-weight:700;margin-bottom:.35rem;}
+.fund-card p{font-size:.76rem;color:var(--sub);line-height:1.65;margin-bottom:.9rem;}
+.keypad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.8rem;}
+.kp-item{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:1.05rem;}
+.kp-ico{font-size:1.5rem;margin-bottom:.45rem;}
+.kp-item h4{font-size:.83rem;font-weight:700;margin-bottom:.28rem;}
+.kp-item p{font-size:.76rem;color:var(--sub);line-height:1.65;}
+
+/* ═══ VOICE ═══ */
+.voice-center{text-align:center;padding:2rem 0;}
+.mic-zone{position:relative;width:120px;height:120px;margin:1.75rem auto;}
+.mic-ring{position:absolute;border-radius:50%;border:1.5px solid rgba(29,110,245,.22);animation:ring-out 2.2s infinite;}
+.mic-ring:nth-child(1){inset:-16px;animation-delay:0s;}
+.mic-ring:nth-child(2){inset:-32px;animation-delay:.7s;border-color:rgba(29,110,245,.1);}
+@keyframes ring-out{0%{transform:scale(.88);opacity:1;}100%{transform:scale(1.1);opacity:0;}}
+.mic-core{position:relative;z-index:1;width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#1d6ef5,#3b82f6);border:none;font-size:2.4rem;cursor:pointer;transition:all .22s;display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(29,110,245,.3);}
+.mic-core:hover{transform:scale(1.07);box-shadow:0 0 70px rgba(29,110,245,.5);}
+.mic-core.hot{background:linear-gradient(135deg,#c81e1e,#ef4444);animation:mic-hot 1.2s infinite;}
+@keyframes mic-hot{0%,100%{box-shadow:0 0 30px rgba(200,30,30,.4);}50%{box-shadow:0 0 65px rgba(200,30,30,.7);}}
+.voice-st{font-size:.9rem;color:var(--sub);margin-top:1rem;min-height:24px;transition:color .2s;font-weight:500;}
+.voice-st.active{color:var(--p3);}
+.voice-transcript-box{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:.95rem 1.1rem;margin-top:1.1rem;font-size:.85rem;min-height:46px;line-height:1.65;text-align:left;}
+.voice-ai-reply{background:rgba(29,110,245,.05);border:1px solid rgba(29,110,245,.18);border-radius:var(--rad);padding:.95rem 1.1rem;margin-top:.65rem;font-size:.82rem;line-height:1.75;text-align:left;display:none;}
+.voice-ai-reply.on{display:block;animation:fadeUp .35s ease;}
+.vcmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:.65rem;margin-top:1.35rem;}
+.vcmd{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:.7rem .95rem;font-size:.78rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.45rem;color:var(--sub);}
+.vcmd:hover{border-color:var(--p2);color:var(--text);background:rgba(29,110,245,.05);}
+
+/* ═══ CHATBOT ═══ */
+#cb-wrap{position:fixed;bottom:1.75rem;right:1.75rem;z-index:999;}
+.cb-fab{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#1d6ef5,#3b82f6);border:none;cursor:pointer;font-size:1.4rem;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(29,110,245,.45);transition:transform .2s;animation:fabIn .5s .3s both;}
+@keyframes fabIn{from{transform:scale(0);}to{transform:scale(1);}}
+.cb-fab:hover{transform:scale(1.08);}
+.cb-badge{position:absolute;top:-2px;right:-2px;width:17px;height:17px;background:var(--r2);border-radius:50%;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid var(--bg);}
+.cb-win{position:absolute;bottom:70px;right:0;width:340px;background:rgba(11,21,40,.97);border:1px solid var(--border2);border-radius:20px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);backdrop-filter:blur(28px);animation:cbOpen .24s cubic-bezier(.22,1,.36,1);}
+@keyframes cbOpen{from{opacity:0;transform:translateY(12px) scale(.96);}to{opacity:1;transform:none;}}
+.cb-win.on{display:flex;}
+.cb-head{background:linear-gradient(135deg,rgba(20,50,160,.7),rgba(5,90,65,.5));padding:.95rem 1.15rem;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--border);}
+.cb-av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+.cb-info h4{font-size:.8rem;font-weight:700;}
+.cb-info p{font-size:.64rem;opacity:.7;margin-top:.06rem;}
+.cb-close{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:.9rem;padding:.2rem;transition:color .2s;}
+.cb-close:hover{color:#fff;}
+.cb-chips{padding:.45rem .75rem;display:flex;gap:.3rem;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none;}
+.cb-chips::-webkit-scrollbar{display:none;}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:100px;padding:.22rem .65rem;font-size:.67rem;color:var(--sub);cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;font-family:var(--ff);}
+.chip:hover{border-color:var(--p2);color:var(--p3);}
+.cb-lang{padding:.32rem .75rem;display:flex;align-items:center;gap:.3rem;border-bottom:1px solid var(--border);}
+.clbtn{background:none;border:1px solid var(--border);border-radius:7px;padding:.16rem .55rem;font-size:.67rem;font-weight:700;color:var(--sub);cursor:pointer;transition:all .2s;font-family:var(--ff);}
+.clbtn.on{background:var(--p2);border-color:var(--p2);color:#fff;}
+.cb-vbtn{margin-left:auto;background:rgba(4,120,87,.1);border:1px solid rgba(4,120,87,.2);border-radius:7px;padding:.16rem .55rem;font-size:.67rem;font-weight:600;color:var(--g2);cursor:pointer;transition:all .2s;font-family:var(--ff);}
+.cb-vbtn:hover,.cb-vbtn.on{background:var(--g2);color:#fff;}
+.cb-msgs{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.65rem;max-height:300px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.cm{max-width:86%;padding:.58rem .85rem;border-radius:13px;font-size:.78rem;line-height:1.58;}
+.cm-b{background:rgba(255,255,255,.055);color:var(--text);border-bottom-left-radius:3px;}
+.cm-u{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-bottom-right-radius:3px;align-self:flex-end;}
+.typing-dots{display:flex;gap:.27rem;align-items:center;padding:.48rem .65rem;}
+.typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--p2);animation:td .75s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.17s;}
+.typing-dots span:nth-child(3){animation-delay:.34s;}
+@keyframes td{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.cb-inp-row{padding:.65rem;display:flex;gap:.45rem;border-top:1px solid var(--border);}
+.cb-inp{flex:1;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:9px;padding:.52rem .85rem;font-family:var(--ff);font-size:.78rem;color:var(--text);outline:none;transition:border-color .2s;}
+.cb-inp:focus{border-color:var(--p2);}
+.cb-inp::placeholder{color:var(--muted);}
+.cb-send{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d6ef5,#2563eb);border:none;color:#fff;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.cb-send:hover{transform:scale(1.08);}
+.cb-send:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+.au{animation:fadeUp .5s ease both;}
+.au-d1{animation-delay:.08s;}
+.au-d2{animation-delay:.16s;}
+.au-d3{animation-delay:.24s;}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  .feat-grid{grid-template-columns:1fr 1fr;}
+  .home-inner{grid-template-columns:1fr;gap:3rem;}
+  .hero-h1{font-size:2.8rem;}
+  .modal-sections{grid-template-columns:1fr;}
+  .hosp-preview-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .feat-grid{grid-template-columns:1fr;}
+  .hosp-preview-grid{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;}
+  .inj-grid{grid-template-columns:repeat(2,1fr);}
+  .hero-h1{font-size:2.1rem;}
+  .cb-win{width:calc(100vw - 2rem);}
+  .nav-tabs .ntab:nth-child(n+5){display:none;}
+  .blood-grid{grid-template-columns:repeat(4,1fr);}
+  .modal-info-grid{grid-template-columns:1fr;}
+  .modal-sections{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="bg-canvas">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+</div>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+<div id="app">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="go('home')">
+      <div class="logo-mark">⚕️</div>
+      <div class="logo-name">Health<b>Justice</b></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="go('home')" data-p="home">🏠 Home</button>
+      <button class="ntab" onclick="go('injury')" data-p="injury">🩺 Injury Guide</button>
+      <button class="ntab" onclick="go('scam')" data-p="scam">🚨 Scam Detector</button>
+      <button class="ntab" onclick="go('doctors')" data-p="doctors">👨‍⚕️ Doctors</button>
+      <button class="ntab" onclick="go('hospitals')" data-p="hospitals">🏥 Hospitals</button>
+      <button class="ntab" onclick="go('complaint')" data-p="complaint">📋 Complaint</button>
+      <button class="ntab" onclick="go('fund')" data-p="fund">💰 Fund Help</button>
+      <button class="ntab" onclick="go('voice')" data-p="voice">🎙️ Voice</button>
+    </div>
+    <div class="nav-right">
+      <div class="lang-sw">
+        <button class="lbtn on" onclick="setL('en')" id="lb-en">EN</button>
+        <button class="lbtn" onclick="setL('te')" id="lb-te">తె</button>
+      </div>
+      <button class="sos-btn" onclick="sos()">🚨 <span data-en="108 Emergency" data-te="108 అత్యవసరం">108 Emergency</span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ████ HOME ████ -->
+<div class="pg on" id="pg-home">
+  <div class="home-hero">
+    <img class="hero-bg-img" src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1600&q=90&auto=format" alt="Hospital"/>
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-bg-bottom"></div>
+    <div class="home-inner">
+      <div class="hero-left au">
+        <div class="hero-eyebrow"><span class="eyebrow-dot"></span><span data-en="Free · Bilingual · AI-Powered Patient Protection" data-te="ఉచిత · ద్విభాషా · AI ఆధారిత రోగి రక్షణ">Free · Bilingual · AI-Powered Patient Protection</span></div>
+        <h1 class="hero-h1">
+          <span data-en="Protecting Patients" data-te="రోగులను రక్షించడం">Protecting Patients</span><br>
+          <em data-en="from" data-te="వైద్య">from</em> <span class="gr" data-en="Medical Scams" data-te="మోసాల నుండి">Medical Scams</span>
+        </h1>
+        <p class="hero-p" data-en="Accident happened? Hospital overcharging? Doctor suggesting unnecessary surgery? HealthJustice gives you real guidance, real doctors, and real justice — completely free." data-te="యాక్సిడెంట్ అయిందా? హాస్పిటల్ అత్యధికంగా వసూలు చేస్తోందా? HealthJustice మీకు నిజమైన గైడెన్స్, నిజమైన డాక్టర్లు మరియు న్యాయం అందిస్తుంది — పూర్తిగా ఉచితం.">Accident happened? Hospital overcharging? Doctor suggesting unnecessary surgery? HealthJustice gives you real guidance, real doctors, and real justice — completely free.</p>
+        <div class="hero-actions">
+          <button class="btn btn-p btn-lg" onclick="go('scam')">🔍 <span data-en="Check for Scam" data-te="స్కామ్ తనిఖీ చేయి">Check for Scam</span></button>
+          <button class="btn btn-ghost btn-lg" onclick="go('doctors')">👨‍⚕️ <span data-en="Get 2nd Opinion" data-te="రెండవ అభిప్రాయం">Get 2nd Opinion</span></button>
+          <button class="btn btn-g btn-lg" onclick="go('voice')">🎙️ <span data-en="Voice Help" data-te="వాయిస్ సహాయం">Voice Help</span></button>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item"><div><div class="trust-n">2,400+</div><div class="trust-l" data-en="Scams Detected" data-te="స్కామ్లు గుర్తించబడ్డాయి">Scams<br>Detected</div></div></div>
+          <div class="trust-item"><div><div class="trust-n">₹3.2Cr</div><div class="trust-l" data-en="Money Saved" data-te="డబ్బు ఆదా">Money<br>Saved</div></div></div>
+          <div class="trust-item"><div><div class="trust-n">15K+</div><div class="trust-l" data-en="Families Helped" data-te="కుటుంబాలు సహాయం">Families<br>Helped</div></div></div>
+        </div>
+      </div>
+      <div class="hero-right au au-d1">
+        <div class="hero-img-stack">
+          <div class="hero-img-wrap">
+            <img class="hero-main-img" src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=800&q=85&auto=format" alt="NIMS Hospital"/>
+            <div class="hero-img-overlay"></div>
+          </div>
+          <div class="float-card fc1">
+            <div class="fc-inner">
+              <div class="fc-ico">🛏️</div>
+              <div class="fc-text"><h5>NIMS Hospital</h5><p>ICU Beds Available</p><span class="fc-badge">12 beds free</span></div>
+            </div>
+          </div>
+          <div class="float-card fc2">
+            <div class="fc-inner">
+              <div class="fc-ico">🩸</div>
+              <div class="fc-text"><h5>Blood Bank</h5><p>Real-time availability</p><span class="fc-badge fc-badge-r">O+ · A+ · B+</span></div>
+            </div>
+          </div>
+          <div class="float-card fc3">
+            <div class="fc-inner">
+              <div class="fc-ico">✅</div>
+              <div class="fc-text"><h5>15 Hospitals Verified</h5><p>Hyderabad region</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES GRID -->
+  <div class="home-features">
+    <div class="sec-wrap">
+      <div class="sec-head">
+        <div class="sec-tag" data-en="All Features" data-te="అన్ని ఫీచర్లు">All Features</div>
+        <h2 class="sec-h"><span data-en="Everything You Need, " data-te="మీకు కావలసినవన్నీ, ">Everything You Need, </span><span class="gr" data-en="One Click Away" data-te="ఒక్క క్లిక్‌లో">One Click Away</span></h2>
+        <p class="sec-sub" data-en="Click any card to go directly to that feature. All features are fully functional." data-te="ఏ కార్డ్ క్లిక్ చేసినా నేరుగా ఆ ఫీచర్‌కి వెళ్తుంది.">Click any card to go directly to that feature. All features are fully functional.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-box" onclick="go('injury')"><div class="ficon fi-b">🩺</div><h3 data-en="Accident Guidance" data-te="యాక్సిడెంట్ గైడెన్స్">Accident Guidance</h3><p data-en="Select injury location & severity → instant first aid steps + surgery needed or not." data-te="గాయం స్థానం & తీవ్రత ఎంచుకోండి → తక్షణ ఫస్ట్ ఎయిడ్ + సర్జరీ అవసరమా లేదా.">Select injury location & severity → instant first aid steps + surgery needed or not.</p><span class="feat-arr">→</span></div>
+        <div class="feat-box" onclick="go('scam')"><div class="ficon fi-r">🚨</div><h3 data-en="Scam Detector" data-te="స్కామ్ డిటెక్టర్">Scam Detector</h3><p data-en="Enter tests, surgery, bill amount → AI flags suspicious activity and overcharging." data-te="టెస్ట్లు, సర్జరీ, బిల్లు ఎంటర్ చేయండి → AI అనుమానాస్పద కార్యకలాపాలను గుర్తిస్తుంది.">Enter tests, surgery, bill amount → AI flags suspicious activity and overcharging.</p><span class="feat-arr">→</span></div>
+        <div class="feat-box" onclick="go('doctors')"><div class="ficon fi-g">👨‍⚕️</div><h3 data-en="Second Opinion" data-te="రెండవ అభిప్రాయం">Second Opinion</h3><p data-en="Independent doctors not linked to any hospital. If unavailable → MBBS backup." data-te="ఏ హాస్పిటల్‌తో అనుబంధం లేని స్వతంత్ర డాక్టర్లు. అందుబాటులో లేకుంటే → MBBS బ్యాకప్.">Independent doctors not linked to any hospital. If unavailable → MBBS backup.</p><span class="feat-arr">→</span></div>
+        <div class="feat-box" onclick="go('hospitals')"><div class="ficon fi-t">🏥</div><h3 data-en="Trusted Hospitals" data-te="విశ్వసనీయ ఆసుపత్రులు">Trusted Hospitals</h3><p data-en="Govt, affordable private & NGO hospitals. Live bed & blood availability shown." data-te="ప్రభుత్వ, ప్రైవేట్ & NGO ఆసుపత్రులు. లైవ్ బెడ్ & రక్తం అందుబాటు చూపబడుతుంది.">Govt, affordable private & NGO hospitals. Live bed & blood availability shown.</p><span class="feat-arr">→</span></div>
+        <div class="feat-box" onclick="go('complaint')"><div class="ficon fi-y">📋</div><h3 data-en="File Complaint" data-te="ఫిర్యాదు దాఖలు">File Complaint</h3><p data-en="Upload proof, describe scam → forwarded to Medical Council of India automatically." data-te="రుజువు అప్‌లోడ్ చేయండి → ఆటోమేటిక్‌గా MCI కి పంపబడుతుంది.">Upload proof, describe scam → forwarded to Medical Council of India automatically.</p><span class="feat-arr">→</span></div>
+        <div class="feat-box" onclick="go('fund')"><div class="ficon fi-v">💰</div><h3 data-en="Emergency Fund Help" data-te="అత్యవసర నిధి సహాయం">Emergency Fund Help</h3><p data-en="No money for surgery? Aarogyasri, PM-JAY, NGOs, crowdfunding — we connect you." data-te="సర్జరీకి డబ్బు లేదా? ఆరోగ్యశ్రీ, PM-JAY, NGOలు, క్రౌడ్‌ఫండింగ్ — మేము కనెక్ట్ చేస్తాం.">No money for surgery? Aarogyasri, PM-JAY, NGOs, crowdfunding — we connect you.</p><span class="feat-arr">→</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOSPITALS PREVIEW -->
+  <div class="home-hosps">
+    <div class="sec-wrap">
+      <div class="sec-head">
+        <div class="sec-tag" data-en="Live Hospital Status" data-te="లైవ్ హాస్పిటల్ స్థితి">Live Hospital Status</div>
+        <h2 class="sec-h"><span class="gr" data-en="Beds & Blood — Check Before You Go" data-te="బెడ్లు & రక్తం — వెళ్ళే ముందు తనిఖీ చేయండి">Beds & Blood — Check Before You Go</span></h2>
+        <p class="sec-sub" data-en="Real-time availability so your family doesn't waste time reaching a full hospital." data-te="మీ కుటుంబం నిండిన హాస్పిటల్‌కు వెళ్ళడం వల్ల సమయం వృధా అవ్వకుండా రియల్-టైమ్ సమాచారం.">Real-time availability so your family doesn't waste time reaching a full hospital.</p>
+      </div>
+      <div class="hosp-preview-grid">
+        <div class="hs-card" onclick="openModal(0)">
+          <div class="hs-img-wrap"><img class="hs-img" src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=600&q=80&auto=format" alt="NIMS"/><div class="hs-img-fade"></div><span class="hs-tag ht-g" data-en="Government — Free" data-te="ప్రభుత్వం — ఉచితం">Government — Free</span></div>
+          <div class="hs-body">
+            <div class="hs-name">NIMS Hospital</div>
+            <div class="hs-loc">📍 Hyderabad, Telangana</div>
+            <div class="hs-rating">⭐⭐⭐⭐ 4.2/5</div>
+            <div class="hs-cost" data-en="✅ Free for BPL families" data-te="✅ BPL కుటుంబాలకు ఉచితం">✅ Free for BPL families</div>
+            <div class="hs-availability">
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>12 ICU Beds</span>
+              <span class="avail-pill avail-yellow"><span class="avail-dot"></span>3 OT Free</span>
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>O+ Blood</span>
+            </div>
+          </div>
+        </div>
+        <div class="hs-card" onclick="openModal(2)">
+          <div class="hs-img-wrap"><img class="hs-img" src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=600&q=80&auto=format" alt="Yashoda"/><div class="hs-img-fade"></div><span class="hs-tag ht-b" data-en="Private — Affordable" data-te="ప్రైవేట్ — సాధ్యమైన ధర">Private — Affordable</span></div>
+          <div class="hs-body">
+            <div class="hs-name">Yashoda Hospitals</div>
+            <div class="hs-loc">📍 Hyderabad, Telangana</div>
+            <div class="hs-rating">⭐⭐⭐⭐⭐ 4.6/5</div>
+            <div class="hs-cost" data-en="💛 Transparent billing" data-te="💛 పారదర్శకమైన బిల్లింగ్">💛 Transparent billing</div>
+            <div class="hs-availability">
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>8 ICU Beds</span>
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>5 OT Free</span>
+              <span class="avail-pill avail-red"><span class="avail-dot"></span>AB- Low</span>
+            </div>
+          </div>
+        </div>
+        <div class="hs-card" onclick="openModal(3)">
+          <div class="hs-img-wrap"><img class="hs-img" src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=600&q=80&auto=format" alt="Care"/><div class="hs-img-fade"></div><span class="hs-tag ht-v" data-en="NGO — Subsidized" data-te="NGO — సబ్సిడీ">NGO — Subsidized</span></div>
+          <div class="hs-body">
+            <div class="hs-name">Care Foundation</div>
+            <div class="hs-loc">📍 All Major Cities</div>
+            <div class="hs-rating">⭐⭐⭐⭐ 4.3/5</div>
+            <div class="hs-cost" data-en="💜 70% subsidy available" data-te="💜 70% సబ్సిడీ అందుబాటులో">💜 70% subsidy available</div>
+            <div class="hs-availability">
+              <span class="avail-pill avail-yellow"><span class="avail-dot"></span>5 General Beds</span>
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>A+ Blood</span>
+              <span class="avail-pill avail-green"><span class="avail-dot"></span>B+ Blood</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem;"><button class="btn btn-ghost" onclick="go('hospitals')" data-en="View All Hospitals with Live Status →" data-te="అన్ని ఆసుపత్రులు చూడండి →">View All Hospitals with Live Status →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ INJURY ████ -->
+<div class="pg" id="pg-injury">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">🩺 <span data-en="Accident Guidance System" data-te="యాక్సిడెంట్ గైడెన్స్ సిస్టమ్">Accident Guidance System</span></h1>
+    <p class="pg-sub" data-en="Select injury location and severity level to get immediate first aid steps and surgery guidance." data-te="తక్షణ ఫస్ట్ ఎయిడ్ స్టెప్స్ మరియు సర్జరీ గైడెన్స్ పొందడానికి గాయం స్థానం మరియు తీవ్రత స్థాయిని ఎంచుకోండి.">Select injury location and severity to get instant first aid steps and surgery guidance.</p>
+    <div class="card au">
+      <div class="card-title" data-en="Step 1 — Where is the injury?" data-te="స్టెప్ 1 — గాయం ఎక్కడ?">Step 1 — Where is the injury?</div>
+      <div class="inj-grid" style="margin-top:1rem;">
+        <div class="inj-btn" onclick="pickInj(this,'head')"><span class="inj-em">🧠</span><span class="inj-lbl" data-en="Head/Brain" data-te="తల/మెదడు">Head/Brain</span></div>
+        <div class="inj-btn" onclick="pickInj(this,'chest')"><span class="inj-em">💗</span><span class="inj-lbl" data-en="Chest/Heart" data-te="ఛాతీ/గుండె">Chest/Heart</span></div>
+        <div class="inj-btn" onclick="pickInj(this,'hand')"><span class="inj-em">🦾</span><span class="inj-lbl" data-en="Hand/Arm" data-te="చేయి/భుజం">Hand/Arm</span></div>
+        <div class="inj-btn" onclick="pickInj(this,'leg')"><span class="inj-em">🦵</span><span class="inj-lbl" data-en="Leg/Knee" data-te="కాలు/మోకాలు">Leg/Knee</span></div>
+        <div class="inj-btn" onclick="pickInj(this,'spine')"><span class="inj-em">🦴</span><span class="inj-lbl" data-en="Spine/Back" data-te="వెన్నెముక/వీపు">Spine/Back</span></div>
+        <div class="inj-btn" onclick="pickInj(this,'abdomen')"><span class="inj-em">🫁</span><span class="inj-lbl" data-en="Abdomen" data-te="పొట్ట">Abdomen</span></div>
+      </div>
+      <div class="card-title" style="margin-top:.5rem;" data-en="Step 2 — How severe?" data-te="స్టెప్ 2 — ఎంత తీవ్రం?">Step 2 — How severe?</div>
+      <div class="sev-row" style="margin-top:.9rem;">
+        <button class="sev-btn s-m" onclick="pickSev(this,'mild')" data-en="🟡 Mild" data-te="🟡 తేలికపాటి">🟡 Mild</button>
+        <button class="sev-btn s-mod" onclick="pickSev(this,'moderate')" data-en="🟠 Moderate" data-te="🟠 మధ్యస్థం">🟠 Moderate</button>
+        <button class="sev-btn s-s" onclick="pickSev(this,'severe')" data-en="🔴 Severe / Emergency" data-te="🔴 తీవ్రం / అత్యవసరం">🔴 Severe / Emergency</button>
+      </div>
+      <button class="btn btn-p" onclick="doGuidance()"><span data-en="Get Guidance →" data-te="గైడెన్స్ పొందండి →">Get Guidance →</span></button>
+      <div class="result-panel" id="rp">
+        <div class="rp-title" id="rp-title"></div>
+        <ul class="step-list" id="rp-steps"></ul>
+        <div class="surgery-verdict" id="rp-surgery"></div>
+        <div class="warn-strip" id="rp-warn" style="display:none;">⚠️ <span id="rp-warn-txt"></span></div>
+        <div class="div"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="go('doctors')">👨‍⚕️ <span data-en="Get 2nd Opinion" data-te="రెండవ అభిప్రాయం">Get 2nd Opinion</span></button>
+          <button class="btn btn-r btn-sm" onclick="sos()">🚨 <span data-en="Call 108" data-te="108 కాల్ చేయి">Call 108</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ SCAM ████ -->
+<div class="pg" id="pg-scam">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">🚨 <span data-en="Hospital Scam Detector" data-te="హాస్పిటల్ స్కామ్ డిటెక్టర్">Hospital Scam Detector</span></h1>
+    <p class="pg-sub" data-en="Enter what the doctor suggested. Our AI compares it with standard medical protocols and flags suspicious activity." data-te="డాక్టర్ చెప్పింది ఎంటర్ చేయండి. మా AI దానిని స్టాండర్డ్ వైద్య ప్రోటోకాల్‌తో పోల్చి అనుమానాస్పద కార్యకలాపాలను గుర్తిస్తుంది.">Enter what the doctor suggested. Our AI compares it with standard protocols and flags suspicious activity.</p>
+    <div class="card au">
+      <div class="frow">
+        <div class="fg"><label class="flbl" data-en="Injury Type" data-te="గాయం రకం">Injury Type</label><select class="fsel" id="si"><option value="">Select...</option><option value="minor">Minor cut / bruise</option><option value="fracture">Fracture / Bone break</option><option value="head">Head injury</option><option value="chest">Chest / Internal</option><option value="spine">Spine injury</option></select></div>
+        <div class="fg"><label class="flbl" data-en="Surgery Suggested?" data-te="సర్జరీ సూచించారా?">Surgery Suggested?</label><select class="fsel" id="ss"><option value="no">No surgery suggested</option><option value="yes">Yes — surgery suggested</option><option value="major">Major / urgent surgery</option></select></div>
+      </div>
+      <div class="fg"><label class="flbl" data-en="Tests Ordered (comma separated)" data-te="ఆర్డర్ చేసిన టెస్ట్లు">Tests Ordered (comma separated)</label><input class="finp" id="st" placeholder="e.g. MRI, CT Scan, X-Ray, ECG, Blood tests..."/></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl" data-en="Medicines Prescribed" data-te="మందులు సూచించారు">Medicines Prescribed</label><input class="finp" id="sm" placeholder="e.g. Paracetamol, Antibiotics..."/></div>
+        <div class="fg"><label class="flbl" data-en="Total Bill (₹)" data-te="మొత్తం బిల్లు (₹)">Total Bill (₹)</label><input class="finp" id="sb" type="number" placeholder="e.g. 45000"/></div>
+      </div>
+      <div class="fg"><label class="flbl" data-en="Upload Bill / Prescription" data-te="బిల్లు / ప్రిస్క్రిప్షన్ అప్‌లోడ్">Upload Bill / Prescription</label>
+        <label class="ffile" id="sf-lbl"><input type="file" id="sf" accept=".pdf,.jpg,.jpeg,.png" onchange="fileUp('sf','sf-lbl','sf-prev')"/><div class="ffile-ico">📎</div><div class="ffile-txt" data-en="Click to upload bill image or PDF" data-te="బిల్లు ఇమేజ్ లేదా PDF అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి">Click to upload bill image or PDF</div></label>
+        <div class="fprev" id="sf-prev"></div></div>
+      <button class="btn btn-p" onclick="doScam()">🔍 <span data-en="Analyze for Scam" data-te="స్కామ్ కోసం విశ్లేషించు">Analyze for Scam</span></button>
+      <div id="scam-res" style="margin-top:1.25rem;display:none;animation:fadeUp .35s ease;"></div>
+    </div>
+    <div class="card au au-d1">
+      <div class="card-title">⚕️ <span data-en="Surgery Confirmation Logic" data-te="సర్జరీ నిర్ధారణ లాజిక్">Surgery Confirmation Logic</span></div>
+      <div class="card-sub" data-en="If hospital doctor AND our app doctor both confirm surgery → it's likely valid. If mismatch → possible scam." data-te="ఇద్దరూ సర్జరీ నిర్ధారిస్తే → చెల్లుబాటు. వేరుగా ఉంటే → సాధ్యమైన స్కామ్.">If hospital doctor AND our app doctor both confirm surgery → likely valid. Mismatch → possible scam.</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Hospital Doctor says:</label><select class="fsel" id="hd"><option value="">Select...</option><option value="yes">Surgery needed</option><option value="no">Surgery NOT needed</option></select></div>
+        <div class="fg"><label class="flbl">App's Independent Doctor says:</label><select class="fsel" id="ad"><option value="">Select...</option><option value="yes">Surgery needed</option><option value="no">Surgery NOT needed</option></select></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doSurgCheck()"><span data-en="Check Verdict" data-te="తీర్పు తనిఖీ చేయి">Check Verdict</span></button>
+      <div id="surg-res" style="margin-top:1rem;display:none;animation:fadeUp .35s ease;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ DOCTORS ████ -->
+<div class="pg" id="pg-doctors">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">👨‍⚕️ <span data-en="Second Opinion Doctors" data-te="రెండవ అభిప్రాయం డాక్టర్లు">Second Opinion Doctors</span></h1>
+    <p class="pg-sub" data-en="Independent doctors — not affiliated with any hospital. Unavailable? MBBS final-year student backup. No doctors? Emergency hotlines below." data-te="స్వతంత్ర డాక్టర్లు — ఏ హాస్పిటల్‌తో అనుబంధం లేదు.">Independent doctors — not affiliated with any hospital. Unavailable? MBBS final-year student backup.</p>
+    <div class="doc-grid au">
+      <div class="doc-card"><div class="doc-top"><div class="doc-av" style="background:linear-gradient(135deg,#1e40af,#3b82f6);">RK</div><div><div class="doc-nm">Dr. Ramesh Kumar</div><div class="doc-sp" data-en="Cardiologist — AIIMS Delhi" data-te="హృద్రోగ నిపుణుడు — AIIMS ఢిల్లీ">Cardiologist — AIIMS Delhi</div></div></div><div class="doc-status ds-on"><span class="sd sd-g"></span><span data-en="Available Now" data-te="ఇప్పుడు అందుబాటులో">Available Now</span></div><div class="doc-acts"><button class="doc-act" onclick="callDoc('Dr. Ramesh Kumar','+91-9876543210')">📞 <span data-en="Call" data-te="కాల్">Call</span></button><button class="doc-act" onclick="chatDoc('Dr. Ramesh Kumar')">💬 <span data-en="Chat" data-te="చాట్">Chat</span></button></div></div>
+      <div class="doc-card"><div class="doc-top"><div class="doc-av" style="background:linear-gradient(135deg,#065f46,#10b981);">PS</div><div><div class="doc-nm">Dr. Priya Sharma</div><div class="doc-sp" data-en="Orthopedic — Hyderabad" data-te="ఆర్థోపెడిక్ — హైదరాబాద్">Orthopedic — Hyderabad</div></div></div><div class="doc-status ds-on"><span class="sd sd-g"></span><span data-en="Available Now" data-te="ఇప్పుడు అందుబాటులో">Available Now</span></div><div class="doc-acts"><button class="doc-act" onclick="callDoc('Dr. Priya Sharma','+91-9876543211')">📞 <span data-en="Call" data-te="కాల్">Call</span></button><button class="doc-act" onclick="chatDoc('Dr. Priya Sharma')">💬 <span data-en="Chat" data-te="చాట్">Chat</span></button></div></div>
+      <div class="doc-card"><div class="doc-top"><div class="doc-av" style="background:linear-gradient(135deg,#6d28d9,#a78bfa);">AR</div><div><div class="doc-nm">Dr. Arjun Reddy</div><div class="doc-sp" data-en="Neurologist — Chennai" data-te="న్యూరాలజిస్ట్ — చెన్నై">Neurologist — Chennai</div></div></div><div class="doc-status ds-off"><span class="sd sd-r"></span><span data-en="Unavailable" data-te="అందుబాటులో లేదు">Unavailable</span></div><p style="font-size:.75rem;color:var(--sub);margin-bottom:.75rem;">→ Backup: MBBS Student connected <span class="mbbs-badge">Backup</span></p><div class="doc-acts"><button class="doc-act" onclick="callDoc('MBBS Student Rahul','+91-9876543299')">📞 MBBS</button><button class="doc-act" onclick="chatDoc('MBBS Student Rahul')">💬 Chat</button></div></div>
+      <div class="doc-card" style="border-color:rgba(200,30,30,.2);"><div class="doc-top"><div class="doc-av" style="background:linear-gradient(135deg,var(--r),var(--r2));">🚨</div><div><div class="doc-nm" data-en="Emergency Hotlines" data-te="అత్యవసర హాట్‌లైన్లు">Emergency Hotlines</div><div class="doc-sp" data-en="If no doctor available" data-te="డాక్టర్ అందుబాటులో లేకుంటే">If no doctor available</div></div></div><div style="display:flex;flex-direction:column;gap:.4rem;"><button class="doc-act" style="background:rgba(200,30,30,.1);border-color:rgba(200,30,30,.2);color:#f87171;" onclick="sos()">📞 108 — Ambulance (Free)</button><button class="doc-act" onclick="alert('Calling 1800-180-1104')">📞 1800-180-1104 — Health Helpline</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ HOSPITALS ████ -->
+<div class="pg" id="pg-hospitals">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">🏥 <span data-en="Trusted Hospitals Directory" data-te="విశ్వసనీయ ఆసుపత్రుల డైరెక్టరీ">Trusted Hospitals Directory</span></h1>
+    <p class="pg-sub" data-en="Click any hospital to see live bed availability, blood bank status, facilities and real patient reviews." data-te="ఏ హాస్పిటల్ క్లిక్ చేసినా లైవ్ బెడ్ అందుబాటు, బ్లడ్ బ్యాంక్ స్థితి మరియు రోగి సమీక్షలు చూడండి.">Click any hospital to see live bed availability, blood bank status, facilities and patient reviews.</p>
+    <div class="hosp-filter-bar">
+      <button class="hfbtn on" onclick="filterHosp(this,'all')" data-filter="all">All</button>
+      <button class="hfbtn" onclick="filterHosp(this,'govt')" data-filter="govt">🏛️ Government</button>
+      <button class="hfbtn" onclick="filterHosp(this,'private')" data-filter="private">🏢 Private</button>
+      <button class="hfbtn" onclick="filterHosp(this,'ngo')" data-filter="ngo">🤝 NGO</button>
+    </div>
+    <div class="full-hosp-grid au" id="hosp-list"></div>
+  </div>
+</div>
+
+<!-- ████ COMPLAINT ████ -->
+<div class="pg" id="pg-complaint">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">📋 <span data-en="File a Complaint" data-te="ఫిర్యాదు దాఖలు చేయండి">File a Complaint</span></h1>
+    <p class="pg-sub" data-en="Scammed by a hospital or doctor? File here with proof. We forward it to the Medical Council of India and Consumer Forum." data-te="హాస్పిటల్ లేదా డాక్టర్ మిమ్మల్ని మోసం చేశారా? రుజువుతో ఇక్కడ దాఖలు చేయండి.">Scammed by a hospital or doctor? File here with proof. Forwarded to Medical Council of India automatically.</p>
+    <div id="c-form-wrap">
+      <div class="card au">
+        <div class="frow"><div class="fg"><label class="flbl" data-en="Hospital Name" data-te="హాస్పిటల్ పేరు">Hospital Name</label><input class="finp" id="ch" placeholder="e.g. XYZ Multi Specialty Hospital"/></div><div class="fg"><label class="flbl" data-en="Doctor Name" data-te="డాక్టర్ పేరు">Doctor Name</label><input class="finp" id="cd" placeholder="e.g. Dr. Sharma"/></div></div>
+        <div class="fg"><label class="flbl" data-en="Complaint Type" data-te="ఫిర్యాదు రకం">Complaint Type</label><select class="fsel" id="ct"><option>Overcharging / Fake bill</option><option>Unnecessary surgery suggested</option><option>Wrong treatment / Negligence</option><option>Unnecessary tests ordered</option><option>Other</option></select></div>
+        <div class="fg"><label class="flbl" data-en="Describe What Happened" data-te="ఏం జరిగిందో వివరించండి">Describe What Happened</label><textarea class="ftxt" id="cdesc" placeholder="Describe in detail..."></textarea></div>
+        <div class="fg"><label class="flbl" data-en="Upload Proof" data-te="రుజువు అప్‌లోడ్">Upload Proof</label><label class="ffile" id="pf-lbl"><input type="file" id="pf" accept=".pdf,.jpg,.jpeg,.png" onchange="fileUp('pf','pf-lbl','pf-prev')"/><div class="ffile-ico">📤</div><div class="ffile-txt">Click to upload — PDF, JPG, PNG</div></label><div class="fprev" id="pf-prev"></div></div>
+        <div class="frow"><div class="fg"><label class="flbl" data-en="Your Name" data-te="మీ పేరు">Your Name</label><input class="finp" id="cn" placeholder="Full name"/></div><div class="fg"><label class="flbl" data-en="Phone Number" data-te="ఫోన్ నంబర్">Phone Number</label><input class="finp" id="cp" type="tel" placeholder="+91 9876543210"/></div></div>
+        <button class="btn btn-p" onclick="doComplaint()">📤 <span data-en="Submit Complaint" data-te="ఫిర్యాదు సమర్పించండి">Submit Complaint</span></button>
+      </div>
+    </div>
+    <div class="c-done" id="c-done">
+      <div class="c-check">✓</div>
+      <h2 style="font-family:var(--fh);font-size:1.7rem;font-weight:800;margin-bottom:.5rem;" data-en="Complaint Filed!" data-te="ఫిర్యాదు దాఖలు అయింది!">Complaint Filed!</h2>
+      <p style="color:var(--sub);margin-bottom:.5rem;">ID: <strong style="color:var(--p2);">#HJ-2024-<span id="c-id"></span></strong></p>
+      <p style="font-size:.82rem;color:var(--sub);max-width:380px;margin:0 auto 1.75rem;" data-en="Forwarded to Medical Council of India. Response in 7 working days." data-te="Medical Council of India కి పంపబడింది. 7 పని దినాల్లో ప్రతిస్పందన.">Forwarded to Medical Council of India. Response in 7 working days.</p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;"><button class="btn btn-p" onclick="alert('Shared to NMC portal')">Share to NMC</button><button class="btn btn-ghost" onclick="resetC()">File Another</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ FUND ████ -->
+<div class="pg" id="pg-fund">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">💰 <span data-en="Emergency Fund Help" data-te="అత్యవసర నిధి సహాయం">Emergency Fund Help</span></h1>
+    <p class="pg-sub" data-en="Surgery needed but no money? We connect you with the right financial support instantly." data-te="సర్జరీ కావాలి కానీ డబ్బు లేదా? మేము మీకు సరైన ఆర్థిక సహాయంతో తక్షణమే కనెక్ట్ చేస్తాం.">Surgery needed but no money? We connect you with the right financial support instantly.</p>
+    <div class="fund-grid au">
+      <div class="fund-card"><div class="fund-ico">🏛️</div><h3>Aarogyasri / PM-JAY</h3><p data-en="Free surgery up to ₹5 lakhs for BPL families. We help you apply instantly." data-te="BPL కుటుంబాలకు ₹5 లక్షల వరకు ఉచిత సర్జరీ.">Free surgery up to ₹5 lakhs for BPL families. We help you apply instantly.</p><button class="btn btn-g btn-sm btn-block" onclick="alert('Opening Aarogyasri Application...')">Apply Now →</button></div>
+      <div class="fund-card"><div class="fund-ico">🤝</div><h3>NGO Support</h3><p data-en="Care India, HelpAge — emergency surgery fund. 24hr approval possible." data-te="Care India, HelpAge — అత్యవసర సర్జరీ నిధి.">Care India, HelpAge — emergency surgery fund. 24hr approval possible.</p><button class="btn btn-p btn-sm btn-block" onclick="alert('Connecting to nearest NGO...')">Connect NGO →</button></div>
+      <div class="fund-card"><div class="fund-ico">📱</div><h3>Crowdfunding</h3><p data-en="Ketto, Milaap — our team sets up your campaign and promotes it on social media." data-te="Ketto, Milaap — మా టీమ్ మీ క్యాంపెయిన్ సెటప్ చేస్తుంది.">Ketto, Milaap — our team sets up your campaign and promotes it.</p><button class="btn btn-ghost btn-sm btn-block" onclick="alert('Starting Crowdfunding Campaign...')">Start Campaign →</button></div>
+      <div class="fund-card"><div class="fund-ico">🏦</div><h3>Zero-Interest Loan</h3><p data-en="Partner banks offer zero-interest emergency medical loans with fast documentation." data-te="భాగస్వామ్య బ్యాంకులు జీరో వడ్డీ అత్యవసర వైద్య రుణాలు అందిస్తాయి.">Partner banks offer zero-interest emergency medical loans.</p><button class="btn btn-p btn-sm btn-block" onclick="alert('Medical Loan Application...')">Apply Loan →</button></div>
+    </div>
+    <div class="card" style="margin-top:1.35rem;">
+      <div class="card-title">📟 <span data-en="No Smartphone? Keypad Phone Support" data-te="స్మార్ట్‌ఫోన్ లేదా? కీప్యాడ్ ఫోన్ మద్దతు">No Smartphone? Keypad Phone Support</span></div>
+      <div class="card-sub">Even without internet, access HealthJustice via calls and SMS.</div>
+      <div class="keypad-grid">
+        <div class="kp-item"><div class="kp-ico">📞</div><h4>IVR System</h4><p>Call 1800-HJ-HELP. Press 1 for injury, 2 for scam, 3 for doctor.</p></div>
+        <div class="kp-item"><div class="kp-ico">📨</div><h4>SMS Help</h4><p>SMS 'HELP HEAD' to 9000-HJ-SOS — guidance SMS sent instantly.</p></div>
+        <div class="kp-item"><div class="kp-ico">📳</div><h4>Missed Call</h4><p>Missed call to 9000-HJ-000 — team calls back in 5 minutes.</p></div>
+        <div class="kp-item"><div class="kp-ico">🏥</div><h4>Why not just Govt Hospital?</h4><p>Govt hospitals don't provide remote guidance, family alerts, or scam detection.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ VOICE ████ -->
+<div class="pg" id="pg-voice">
+  <div class="pg-wrap">
+    <div class="pg-back" onclick="go('home')">← <span data-en="Back to Home" data-te="హోమ్‌కి వెళ్ళు">Back to Home</span></div>
+    <h1 class="pg-title">🎙️ <span data-en="Voice Assistant" data-te="వాయిస్ అసిస్టెంట్">Voice Assistant</span></h1>
+    <p class="pg-sub" data-en="In panic? Cannot type? Tap the mic and speak in Telugu or English. AI guides you instantly with voice response." data-te="భయంగా ఉందా? టైప్ చేయలేరా? మైక్ నొక్కి తెలుగు లేదా ఆంగ్లంలో మాట్లాడండి.">In panic? Cannot type? Tap the mic and speak in Telugu or English. AI guides you instantly.</p>
+    <div class="card au" style="text-align:center;">
+      <div class="voice-center">
+        <div class="mic-zone"><div class="mic-ring"></div><div class="mic-ring"></div><button class="mic-core" id="v-mic" onclick="toggleVoice()">🎙️</button></div>
+        <div class="voice-st" id="v-st" data-en="Tap mic and speak — Telugu or English" data-te="మైక్ నొక్కి మాట్లాడండి — తెలుగు లేదా ఆంగ్లం">Tap mic and speak — Telugu or English</div>
+      </div>
+      <div class="voice-transcript-box" id="v-trans" data-en="Your voice will appear here..." data-te="మీ వాయిస్ ఇక్కడ కనిపిస్తుంది...">Your voice will appear here...</div>
+      <div class="voice-ai-reply" id="v-reply"></div>
+    </div>
+    <div class="card au au-d1" style="margin-top:1rem;">
+      <div class="card-title">Try These Example Commands</div>
+      <div class="vcmd-grid" style="margin-top:.9rem;">
+        <div class="vcmd" onclick="runVCmd('Head injury happened, is surgery really needed?')">🧠 "Head injury — surgery needed?"</div>
+        <div class="vcmd" onclick="runVCmd('Doctor is asking too much money, is it a scam?')">🚨 "Doctor asking too much money"</div>
+        <div class="vcmd" onclick="runVCmd('I need a second opinion for my fracture surgery')">👨‍⚕️ "Need second opinion"</div>
+        <div class="vcmd" onclick="runVCmd('Surgery is needed but I have no money, what should I do?')">💰 "Surgery needed, no money"</div>
+        <div class="vcmd" onclick="runVCmd('I want to file a complaint against hospital for overcharging')">📋 "File complaint against hospital"</div>
+        <div class="vcmd" onclick="runVCmd('Family member had accident in another city, how to help?')">👨‍👩‍👧 "Family accident far away"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ HOSPITAL DETAIL MODAL ████ -->
+<div class="modal-overlay" id="hosp-modal" onclick="closeModalOut(event)">
+  <div class="modal-box" id="modal-inner">
+    <!-- dynamically filled -->
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div id="cb-wrap">
+  <div class="cb-badge" id="cb-badge">1</div>
+  <button class="cb-fab" onclick="toggleCB()">💬</button>
+  <div class="cb-win" id="cb-win">
+    <div class="cb-head"><div class="cb-av">⚕️</div><div class="cb-info"><h4>HealthJustice AI</h4><p id="cb-st">Online · Powered by Claude AI</p></div><button class="cb-close" onclick="toggleCB()">✕</button></div>
+    <div class="cb-chips"><span class="chip" onclick="chipQ(this)">Head injury surgery?</span><span class="chip" onclick="chipQ(this)">Hospital scam?</span><span class="chip" onclick="chipQ(this)">No money for surgery</span><span class="chip" onclick="chipQ(this)">Second opinion</span><span class="chip" onclick="chipQ(this)">File complaint</span></div>
+    <div class="cb-lang"><button class="clbtn on" onclick="setCBL('en')" id="cbl-en">EN</button><button class="clbtn" onclick="setCBL('te')" id="cbl-te">తెలుగు</button><button class="cb-vbtn" id="cb-vbtn" onclick="cbVoice()">🎙️ Voice</button></div>
+    <div class="cb-msgs" id="cb-msgs"><div class="cm cm-b">Namaste! 🙏 I'm HealthJustice AI.<br><br>Ask me in <strong>English or Telugu</strong> about:<br>• 🩺 Injury guidance<br>• 🚨 Hospital scam detection<br>• 👨‍⚕️ Second opinion<br>• 💰 Emergency funds</div></div>
+    <div id="cb-typing" style="display:none;padding:.3rem .75rem;"><div class="cm cm-b typing-dots"><span></span><span></span><span></span></div></div>
+    <div class="cb-inp-row"><input class="cb-inp" id="cb-inp" placeholder="Ask in English or Telugu..." onkeydown="if(event.key==='Enter')cbSend()"/><button class="cb-send" onclick="cbSend()" id="cb-send-btn">➤</button></div>
+  </div>
+</div>
+
+<script>
+// ===== LANGUAGE =====
+let lang='en', cbLang='en';
+function setL(l){
+  lang=l;
+  document.getElementById('lb-en').classList.toggle('on',l==='en');
+  document.getElementById('lb-te').classList.toggle('on',l==='te');
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const t=el.getAttribute('data-'+l);if(t)el.textContent=t;
+  });
+}
+function setCBL(l){
+  cbLang=l;
+  document.getElementById('cbl-en').classList.toggle('on',l==='en');
+  document.getElementById('cbl-te').classList.toggle('on',l==='te');
+  document.getElementById('cb-inp').placeholder=l==='te'?'తెలుగు లేదా ఇంగ్లీష్‌లో అడగండి...':'Ask in English or Telugu...';
+}
+
+// ===== NAV =====
+function go(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.toggle('on',t.dataset.p===id));
+  document.getElementById('pg-'+id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  setL(lang);
+  if(id==='hospitals')renderHospitals();
+}
+function sos(){if(confirm('Call 108 Emergency Ambulance?'))window.location.href='tel:108';}
+
+// ===== FILE UPLOAD =====
+function fileUp(iId,lId,pId){
+  const f=document.getElementById(iId).files[0];if(!f)return;
+  const sz=(f.size/1024).toFixed(0)+' KB';
+  const p=document.getElementById(pId);
+  p.innerHTML=`<span>📄 ${f.name}</span><span style="color:var(--sub);font-size:.72rem;">${sz}</span><button onclick="clearF('${iId}','${lId}','${pId}')" style="background:none;border:none;color:#f87171;cursor:pointer;">✕</button>`;
+  p.classList.add('on');
+  document.getElementById(lId).querySelector('.ffile-txt').textContent='✅ '+f.name;
+}
+function clearF(iId,lId,pId){
+  document.getElementById(iId).value='';
+  document.getElementById(pId).classList.remove('on');
+  document.getElementById(lId).querySelector('.ffile-txt').textContent='Click to upload';
+}
+
+// ===== INJURY DATA =====
+let selI='',selS='';
+const ID={
+  head:{
+    mild:{en:['Clean wound gently with water & antiseptic','Apply ice pack (wrapped in cloth) for 15 minutes','Rest lying down with head slightly elevated','Monitor closely for 1–2 hours','Watch for: vomiting, confusion, or loss of balance'],te:['నీరు & యాంటీసెప్టిక్‌తో గాయాన్ని శుభ్రంగా కడగండి','15 నిమిషాలు ఐస్ ప్యాక్ వేయండి','తల కొద్దిగా పైకి ఉంచి పడుకోండి','1–2 గంటలు దగ్గరగా గమనించండి','వాంతులు, గందరగోళం చూడండి'],surgery:{en:'Surgery USUALLY NOT needed for mild head injury. Rest and observation is standard. Only confirmed brain bleed on CT scan requires surgery.',te:'తేలికపాటి తల గాయానికి సర్జరీ సాధారణంగా అవసరం లేదు. CT స్కాన్‌లో మెదడు రక్తస్రావం నిర్ధారించబడినప్పుడు మాత్రమే.'},warn:{en:'',te:''}},
+    moderate:{en:['Stop bleeding with firm pressure on wound','Do NOT give food or water','Lay flat — do NOT move neck or spine','Go to hospital IMMEDIATELY for CT scan','Do NOT leave patient alone'],te:['గాయంపై గట్టిగా నొక్కి రక్తస్రావం ఆపండి','ఏమీ ఇవ్వకూడదు','పడుకోబెట్టాలి — మెడ కదపకూడదు','CT స్కాన్ కోసం వెంటనే హాస్పిటల్','రోగిని ఒంటరిగా వదలకండి'],surgery:{en:'Surgery ONLY if CT scan confirms brain bleed or skull fracture. DEMAND to see CT scan report before agreeing. Get second opinion.',te:'CT స్కాన్ నిర్ధారిస్తే మాత్రమే సర్జరీ. సర్జరీకి అంగీకరించే ముందు CT స్కాన్ నివేదిక చూపమని అడగండి.'},warn:{en:'🚨 Moderate head injury needs urgent evaluation. Do not delay hospital visit.',te:'🚨 మధ్యస్థ తల గాయానికి అత్యవసర మూల్యాంకనం అవసరం.'}},
+    severe:{en:['Call 108 IMMEDIATELY','Do NOT move the patient at all','Keep head and neck completely still','Apply gentle pressure on bleeding wound','Do not give anything by mouth'],te:['వెంటనే 108 కాల్ చేయండి','రోగిని అస్సలు కదపకండి','తల మరియు మెడ పూర్తిగా స్థిరంగా ఉంచండి','గాయంపై నెమ్మదిగా ఒత్తిడి వేయండి','నోటి ద్వారా ఏమీ ఇవ్వకూడదు'],surgery:{en:'Surgery decision ONLY after CT/MRI by specialist. Never agree without seeing full imaging report and getting a second independent specialist opinion.',te:'నిపుణుడి CT/MRI తర్వాత మాత్రమే నిర్ణయం. పూర్తి ఇమేజింగ్ మరియు రెండవ అభిప్రాయం లేకుండా అంగీకరించకండి.'},warn:{en:'🚨 EMERGENCY! Severe head injury is life-threatening. Call 108 NOW.',te:'🚨 అత్యవసరం! ప్రాణాంతకం. ఇప్పుడే 108 కాల్ చేయండి.'}}
+  },
+  chest:{
+    mild:{en:['Rest — avoid deep breathing or exertion','Apply cold compress for bruising','Monitor for worsening pain','Consult doctor if pain persists over 2 hours'],te:['విశ్రాంతి','గాయానికి చల్లని కాంప్రెస్ వేయండి','నొప్పి పెరుగుతుందా గమనించండి','2 గంటలకు పైగా నొప్పి ఉంటే డాక్టర్‌ని చూడండి'],surgery:{en:'Mild chest injury rarely needs surgery. X-ray is the first step, not surgery.',te:'తేలికపాటి ఛాతీ గాయానికి సర్జరీ అరుదుగా అవసరం.'},warn:{en:'',te:''}},
+    moderate:{en:['Sit upright — do not lie flat','Go to hospital for X-ray immediately','Watch breathing quality carefully','Do NOT bind chest tightly'],te:['똑바로 కూర్చోండి','X-రే కోసం వెంటనే హాస్పిటల్','శ్వాస నాణ్యతను జాగ్రత్తగా గమనించండి'],surgery:{en:'Surgery only if ribs puncture lungs or internal bleeding confirmed by imaging.',te:'పక్కటెముకలు ఊపిరితిత్తులను గుచ్చుకుంటే మాత్రమే.'},warn:{en:'🚨 Breathing difficulty or coughing blood → call 108 immediately.',te:'🚨 శ్వాస కష్టం లేదా రక్తం దగ్గు → వెంటనే 108 కాల్.'}},
+    severe:{en:['Call 108 IMMEDIATELY','Sit upright or semi-reclined','Loosen tight clothing around chest','Do NOT leave patient alone'],te:['వెంటనే 108 కాల్','똑바로 కూర్చోండి','ఛాతీ చుట్టూ బట్టలు వదులు చేయండి'],surgery:{en:'Severe chest may need surgery. MUST be confirmed by CT + 2 independent doctors.',te:'CT + 2 స్వతంత్ర డాక్టర్లు నిర్ధారించాలి.'},warn:{en:'🚨 EMERGENCY! Possible pneumothorax. Call 108 immediately.',te:'🚨 అత్యవసరం! వెంటనే 108 కాల్.'}}
+  },
+  hand:{
+    mild:{en:['Clean wound with water and antiseptic','Apply bandage firmly','Elevate hand above heart level','Apply ice pack for swelling (20 min on, 20 min off)'],te:['నీరు మరియు యాంటీసెప్టిక్‌తో కడగండి','గట్టిగా బ్యాండేజ్ వేయండి','చేతిని గుండె స్థాయికి పైగా ఎత్తండి'],surgery:{en:'Rarely needed for minor hand injuries. X-ray first to check fracture.',te:'చిన్న గాయాలకు అరుదుగా సర్జరీ. పగులు తనిఖీ చేయడానికి ముందు X-రే.'},warn:{en:'',te:''}},
+    moderate:{en:['Control bleeding with firm pressure','Immobilize hand with splint or rolled cloth','Go to hospital for X-ray','Do not try to straighten deformed bones'],te:['గట్టిగా నొక్కి రక్తస్రావం ఆపండి','స్ప్లింట్‌తో చేతిని స్థిరంగా ఉంచండి','X-రే కోసం హాస్పిటల్'],surgery:{en:'Surgery only if bone is significantly displaced. X-ray confirms this. Do not agree without seeing X-ray.',te:'ఎముక స్థానభ్రంశం చెందినప్పుడే సర్జరీ.'},warn:{en:'🚨 Bone through skin or loss of sensation needs emergency care.',te:'🚨 చర్మం ద్వారా ఎముక బయటకు వస్తే తక్షణ సంరక్షణ.'}},
+    severe:{en:['Apply tourniquet above cut if severe bleeding','Call 108 immediately','Do not remove embedded objects','Keep amputated part in clean cloth'],te:['తీవ్రమైన రక్తస్రావం ఉంటే టర్నికేట్ వేయండి','వెంటనే 108 కాల్'],surgery:{en:'May need surgery. DEMAND second opinion and see all imaging before agreeing.',te:'రెండవ అభిప్రాయం మరియు ఇమేజింగ్ చూడండి.'},warn:{en:'🚨 EMERGENCY! Severe blood loss can be fatal. Call 108 immediately.',te:'🚨 అత్యవసరం! వెంటనే 108 కాల్.'}}
+  },
+  leg:{
+    mild:{en:['RICE — Rest, Ice, Compression, Elevation','Avoid weight-bearing for 24 hours','OTC pain relief tablet with food','See doctor if pain persists after 24 hours'],te:['RICE — విశ్రాంతి, ఐస్, కాంప్రెషన్, ఎలివేషన్','24 గంటలు బరువు మోయడం నివారించండి'],surgery:{en:'Surgery only if fracture confirmed AND bone is displaced. X-ray first.',te:'పగులు నిర్ధారించబడి ఎముక స్థానభ్రంశం చెందినప్పుడే సర్జరీ.'},warn:{en:'',te:''}},
+    moderate:{en:['Immobilize leg — no weight at all','Go to hospital for X-ray immediately','Possible fracture — needs cast or splint','Elevate leg while waiting'],te:['కాలును స్థిరంగా ఉంచండి — బరువు వేయకండి','X-రే కోసం వెంటనే హాస్పిటల్'],surgery:{en:'Leg fracture surgery NOT always needed. Casting often sufficient. Get second opinion.',te:'కాలు పగులుకు సర్జరీ ఎల్లప్పుడూ అవసరం లేదు. రెండవ అభిప్రాయం తీసుకోండి.'},warn:{en:'🚨 Deformity or inability to move toes → emergency hospital visit.',te:'🚨 వికృతత లేదా వేళ్ళు కదల్చలేకపోతే → అత్యవసర హాస్పిటల్.'}},
+    severe:{en:['Call 108 immediately','Do NOT attempt to straighten limb','Stop bleeding with firm pressure','Keep patient still and warm'],te:['వెంటనే 108 కాల్','అంగాన్ని నిటారుగా చేయడానికి ప్రయత్నించకండి'],surgery:{en:'May need surgery. Demand CT + angiogram results before agreeing. Get second opinion.',te:'CT + యాంజియోగ్రామ్ ఫలితాలు అడగండి.'},warn:{en:'🚨 EMERGENCY! Severe leg injury can cause permanent disability. Call 108.',te:'🚨 అత్యవసరం! శాశ్వత వైకల్యం సాధ్యం. 108 కాల్.'}}
+  },
+  spine:{
+    mild:{en:['Rest immediately — no bending or twisting','Apply ice for 20 min to reduce pain','No heavy lifting for 48 hours','Sleep on firm surface','Consult doctor within 24 hours'],te:['వెంటనే విశ్రాంతి — వంగడం నివారించండి','20 నిమి ఐస్ వేయండి','48 గంటలు ఏమీ ఎత్తకండి'],surgery:{en:'Mild spine injury VERY RARELY needs surgery. Physical therapy and rest is first-line treatment.',te:'తేలికపాటి వెన్నెముక గాయానికి సర్జరీ చాలా అరుదుగా అవసరం.'},warn:{en:'',te:''}},
+    moderate:{en:['Do NOT move patient unnecessarily','Call ambulance for safe transport','Support neck with rolled towel','Do NOT let patient sit or stand'],te:['రోగిని అనవసరంగా కదపకండి','సురక్షిత రవాణా కోసం అంబులెన్స్ కాల్'],surgery:{en:'Surgery only if MRI confirms nerve compression. Get 2 independent opinions BEFORE agreeing.',te:'MRI నరాల కాంప్రెషన్ నిర్ధారిస్తే మాత్రమే సర్జరీ.'},warn:{en:'🚨 Any spine movement can cause permanent paralysis. Extreme caution.',te:'🚨 వెన్నెముక కదలిక శాశ్వత పక్షవాతానికి కారణమవుతుంది.'}},
+    severe:{en:['Call 108 IMMEDIATELY — do not move patient','Keep head, neck, spine aligned','Do NOT remove helmet if wearing','Talk calmly to keep conscious'],te:['వెంటనే 108 కాల్ — రోగిని కదపకండి','తల, మెడ, వెన్నెముక అమరికలో ఉంచండి'],surgery:{en:'Surgery only by specialist after complete MRI/CT. NEVER agree without 2 independent specialist opinions.',te:'2 స్వతంత్ర నిపుణుల అభిప్రాయాలు లేకుండా అంగీకరించకండి.'},warn:{en:'🚨 EMERGENCY! Risk of permanent paralysis. Do NOT move patient under any circumstances.',te:'🚨 అత్యవసరం! శాశ్వత పక్షవాత ప్రమాదం. ఏ పరిస్థితిలోనూ కదపకండి.'}}
+  },
+  abdomen:{
+    mild:{en:['Rest — avoid strenuous activity','No food for 2 hours — sip water only','Monitor for increasing pain','See doctor within 6 hours'],te:['విశ్రాంతి','2 గంటలు ఆహారం వద్దు — నీరు మాత్రమే','నొప్పి పెరుగుతుందా గమనించండి'],surgery:{en:'Mild abdomen injury rarely needs surgery. Ultrasound/CT should confirm before any surgery.',te:'అల్ట్రాసౌండ్/CT నిర్ధారించాలి.'},warn:{en:'',te:''}},
+    moderate:{en:['Eat or drink NOTHING','Lie flat and still','Go to hospital immediately for ultrasound','Watch for rigid abdomen'],te:['ఏమీ తినకండి లేదా తాగకండి','సమాంతరంగా పడుకోండి','అల్ట్రాసౌండ్ కోసం వెంటనే హాస్పిటల్'],surgery:{en:'Surgery only if CT/ultrasound confirms organ damage or internal bleeding. Demand imaging before agreeing.',te:'CT/అల్ట్రాసౌండ్ అవయవ నష్టం నిర్ధారిస్తే మాత్రమే సర్జరీ.'},warn:{en:'🚨 Rigid abdomen + severe pain + blood vomiting → possible internal bleeding. Call 108.',te:'🚨 గట్టి పొట్ట + రక్తం వాంతులు → అంతర్గత రక్తస్రావం. 108 కాల్.'}},
+    severe:{en:['Call 108 IMMEDIATELY','Do NOT apply pressure to protruding organs','Cover with clean damp cloth if organs exposed','Lie still — minimal movement'],te:['వెంటనే 108 కాల్','బయటకు వచ్చిన అవయవాలపై ఒత్తిడి వేయకండి'],surgery:{en:'Likely needs surgery. Always demand CT scan report AND second independent doctor before signing consent.',te:'సమ్మతి సంతకం చేసే ముందు CT స్కాన్ నివేదిక మరియు రెండవ స్వతంత్ర డాక్టర్ అభిప్రాయం అడగండి.'},warn:{en:'🚨 EMERGENCY! Abdominal trauma is life-threatening. Call 108 immediately.',te:'🚨 అత్యవసరం! ప్రాణాంతకం. వెంటనే 108 కాల్.'}}
+  }
+};
+
+function pickInj(el,v){document.querySelectorAll('.inj-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');selI=v;}
+function pickSev(el,v){document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');selS=v;}
+function doGuidance(){
+  if(!selI||!selS){alert('Please select injury location and severity!');return;}
+  const d=ID[selI][selS];
+  const steps=lang==='te'?d.te:d.en;
+  const surg=lang==='te'?d.surgery.te:d.surgery.en;
+  const warn=lang==='te'?d.warn.te:d.warn.en;
+  const names={head:'Head/Brain',chest:'Chest/Heart',hand:'Hand/Arm',leg:'Leg/Knee',spine:'Spine/Back',abdomen:'Abdomen'};
+  document.getElementById('rp-title').textContent=`${names[selI]} — ${selS.charAt(0).toUpperCase()+selS.slice(1)} — First Aid Steps`;
+  const ul=document.getElementById('rp-steps');ul.innerHTML='';
+  steps.forEach((s,i)=>{ul.innerHTML+=`<li class="step-item"><span class="step-n">${i+1}</span><span>${s}</span></li>`;});
+  document.getElementById('rp-surgery').innerHTML=`<strong>💊 Surgery Guidance:</strong> ${surg}`;
+  const wb=document.getElementById('rp-warn');
+  if(warn){wb.style.display='flex';document.getElementById('rp-warn-txt').textContent=warn;}else{wb.style.display='none';}
+  document.getElementById('rp').classList.add('on');
+}
+
+// ===== SCAM =====
+function doScam(){
+  const inj=document.getElementById('si').value,surg=document.getElementById('ss').value,tests=document.getElementById('st').value,bill=parseInt(document.getElementById('sb').value)||0;
+  if(!inj){alert('Please select injury type first!');return;}
+  let html='';
+  if(inj==='minor'&&surg==='major'){html+=`<div class="al al-r"><h4>🚨 HIGH SCAM RISK DETECTED!</h4><p>Major/urgent surgery for a minor cut or bruise is <strong>medically unjustifiable</strong>. Classic hospital scam. Get second opinion immediately before agreeing to anything.</p></div>`;}
+  else if(inj==='head'&&surg!=='no'){html+=`<div class="al al-y"><h4>⚠️ VERIFY BEFORE AGREEING</h4><p>Head injury surgery should ONLY be done if CT scan confirms brain bleed or skull fracture. <strong>Demand to see the CT scan report.</strong> Get independent second opinion.</p></div>`;}
+  else if(inj==='fracture'&&surg==='yes'){html+=`<div class="al al-y"><h4>⚠️ SECOND OPINION REQUIRED</h4><p>Fracture surgery needed only if bone is significantly displaced. Ask the doctor to show you the X-ray. Get second opinion.</p></div>`;}
+  else if(surg==='no'){html+=`<div class="al al-g"><h4>✅ TREATMENT DIRECTION SEEMS REASONABLE</h4><p>No surgery suggested — often correct for initial treatment. Still verify all tests ordered are related to your specific injury.</p></div>`;}
+  else{html+=`<div class="al al-y"><h4>⚠️ GET A SECOND OPINION</h4><p>Treatment plan requires verification. Connect with our independent doctors for a free second opinion before agreeing to any procedure.</p></div>`;}
+  if(bill>75000&&inj==='minor'){html+=`<div class="al al-r"><h4>🚨 BILL AMOUNT SUSPICIOUS!</h4><p>₹${bill.toLocaleString()} for a minor injury is extremely high. Demand itemized bill — you have a legal right. File consumer complaint if refused.</p></div>`;}
+  else if(bill>200000){html+=`<div class="al al-y"><h4>⚠️ LARGE BILL — VERIFY EVERY ITEM</h4><p>₹${bill.toLocaleString()} is a large amount. Request itemized bill and cross-check each charge.</p></div>`;}
+  const tl=tests.split(',').map(t=>t.trim()).filter(Boolean);
+  if(tl.length>4&&inj==='minor'){html+=`<div class="al al-y"><h4>⚠️ TOO MANY TESTS ORDERED</h4><p>${tl.length} tests for a minor injury is suspicious. Ask why each test is necessary for your specific case.</p></div>`;}
+  html+=`<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;"><button class="btn btn-g btn-sm" onclick="go('doctors')">👨‍⚕️ Get 2nd Opinion</button><button class="btn btn-r btn-sm" onclick="go('complaint')">📋 File Complaint</button><button class="btn btn-ghost btn-sm" onclick="go('fund')">💰 Fund Help</button></div>`;
+  const r=document.getElementById('scam-res');r.innerHTML=html;r.style.display='block';
+}
+function doSurgCheck(){
+  const h=document.getElementById('hd').value,a=document.getElementById('ad').value;
+  if(!h||!a){alert('Please select both opinions!');return;}
+  const r=document.getElementById('surg-res');
+  if(h==='yes'&&a==='yes'){r.innerHTML=`<div class="al al-g"><h4>✅ Treatment Appears Medically Valid</h4><p>Both doctors confirm surgery needed. Proceed — but still ask to see all imaging reports before signing consent.</p></div>`;}
+  else if(h==='yes'&&a==='no'){r.innerHTML=`<div class="al al-r"><h4>🚨 MISMATCH — POSSIBLE SCAM!</h4><p>Hospital says surgery needed, our independent doctor says NOT needed. Do not proceed. File a complaint and get a 3rd opinion.<br><br><button class="btn btn-r btn-sm" onclick="go('complaint')">📋 File Complaint Now</button></p></div>`;}
+  else{r.innerHTML=`<div class="al al-y"><h4>⚠️ No Surgery Agreed By Both</h4><p>Both agree surgery not immediately needed. Conservative treatment first — rest, medication, physiotherapy.</p></div>`;}
+  r.style.display='block';
+}
+
+// ===== HOSPITALS DATA =====
+const HOSPS=[
+  {name:'NIMS Hospital',loc:'Hyderabad, Telangana',type:'govt',img:'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=700&q=80&auto=format',rating:4.2,ratingText:'⭐⭐⭐⭐',cost:'✅ Free for BPL | ₹500–2000 others',phone:'040-23489000',address:'Punjagutta, Hyderabad - 500082',established:'1964',beds:{icu:{total:40,free:12},general:{total:200,free:85},emergency:{total:20,free:7},ot:{total:12,free:3}},blood:{Apos:true,Aneg:false,Bpos:true,Bneg:true,Opos:true,Oneg:false,ABpos:true,ABneg:false},facilities:['24/7 Emergency','Trauma Center','ICU','Blood Bank','Cancer Care','Neurology','Cardiology','Orthopaedics'],schemes:['Aarogyasri','PM-JAY','EHS','ESI'],reviews:[{name:'Ravi Kumar',text:'Very good treatment. Saved my father after road accident. Staff is helpful.'},{name:'Priya Santha',text:'Government hospital with good specialist doctors. Long queues but worth it.'},{name:'Mohammed Aslam',text:'Emergency care was quick and professional. ICU is well-equipped.'}]},
+  {name:'Osmania General Hospital',loc:'Hyderabad, Telangana',type:'govt',img:'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=700&q=80&auto=format',rating:4.0,ratingText:'⭐⭐⭐⭐',cost:'✅ Completely Free',phone:'040-24600101',address:'Afzalgunj, Hyderabad - 500012',established:'1925',beds:{icu:{total:60,free:18},general:{total:400,free:145},emergency:{total:35,free:11},ot:{total:18,free:6}},blood:{Apos:true,Aneg:true,Bpos:true,Bneg:false,Opos:true,Oneg:true,ABpos:true,ABneg:false},facilities:['24/7 Emergency','Blood Bank','ICU','Burns Unit','Neurosurgery','Ortho','Gynecology'],schemes:['Aarogyasri','PM-JAY','BPL Free'],reviews:[{name:'Sunita Reddy',text:'Good doctors, especially in emergency. Long wait times but treatment is free and good.'},{name:'Raju B',text:'My mother was treated here for brain surgery. Excellent specialist team.'}]},
+  {name:'Yashoda Hospitals',loc:'Hyderabad, Telangana',type:'private',img:'https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=700&q=80&auto=format',rating:4.6,ratingText:'⭐⭐⭐⭐⭐',cost:'💛 ₹15,000–50,000 range',phone:'040-45676767',address:'Alexander Road, Secunderabad - 500003',established:'1989',beds:{icu:{total:80,free:8},general:{total:350,free:67},emergency:{total:25,free:9},ot:{total:22,free:5}},blood:{Apos:true,Aneg:true,Bpos:true,Bneg:true,Opos:true,Oneg:true,ABpos:true,ABneg:false},facilities:['JCI Accredited','24/7 Emergency','Robotic Surgery','NICU','Cath Lab','NABH Certified','Air Ambulance'],schemes:['Aarogyasri','PM-JAY','Corporate Health','Insurance'],reviews:[{name:'Arun Mehta',text:'Transparent billing — no hidden charges! Doctor explained everything clearly.'},{name:'Lakshmi T',text:'Best private hospital experience. Robotic surgery unit is exceptional.'},{name:'Venkat R',text:'My cardiac surgery here was successful. Post-op care was outstanding.'}]},
+  {name:'Care Foundation',loc:'All Major Cities',type:'ngo',img:'https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=700&q=80&auto=format',rating:4.3,ratingText:'⭐⭐⭐⭐',cost:'💜 70% subsidy for poor families',phone:'1800-123-4567',address:'Multiple centers across Telangana & AP',established:'2002',beds:{icu:{total:25,free:5},general:{total:100,free:42},emergency:{total:10,free:4},ot:{total:6,free:2}},blood:{Apos:true,Aneg:false,Bpos:true,Bneg:false,Opos:false,Oneg:false,ABpos:false,ABneg:false},facilities:['Free OPD','Subsidized Surgery','Dialysis','Physiotherapy','Mental Health'],schemes:['NGO Subsidy','Crowdfunding Support','Corporate CSR'],reviews:[{name:'Ramesh Goud',text:'They helped my family when we had nothing. Got surgery for just ₹3,000 instead of ₹40,000.'},{name:'Fatima B',text:'NGO support is real and fast. Applied on Monday, surgery arranged by Wednesday.'}]},
+  {name:'Apollo Hospitals',loc:'Hyderabad, Telangana',type:'private',img:'https://images.unsplash.com/photo-1516841273335-e39b37888115?w=700&q=80&auto=format',rating:4.7,ratingText:'⭐⭐⭐⭐⭐',cost:'💛 ₹30,000–1,00,000 range',phone:'040-23607777',address:'Jubilee Hills, Hyderabad - 500033',established:'1983',beds:{icu:{total:100,free:21},general:{total:550,free:92},emergency:{total:40,free:14},ot:{total:30,free:8}},blood:{Apos:true,Aneg:true,Bpos:true,Bneg:true,Opos:true,Oneg:true,ABpos:true,ABneg:true},facilities:['International Accreditation','Bone Marrow Transplant','Proton Therapy','Robotics','Advanced NICU','24/7 ICU'],schemes:['Aarogyasri','PM-JAY','All Insurance','EMI'],reviews:[{name:'Vijay P',text:'World class treatment. Doctors are highly qualified and caring.'},{name:'Anitha K',text:'Worth the cost for serious cases. Saved my brother after major accident.'}]},
+  {name:'Gandhi Hospital',loc:'Hyderabad, Telangana',type:'govt',img:'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=700&q=80&auto=format',rating:4.1,ratingText:'⭐⭐⭐⭐',cost:'✅ Free / Very affordable',phone:'040-23234021',address:'Gandhi Nagar, Hyderabad - 500080',established:'1956',beds:{icu:{total:50,free:9},general:{total:300,free:112},emergency:{total:28,free:10},ot:{total:15,free:4}},blood:{Apos:true,Aneg:true,Bpos:true,Bneg:false,Opos:true,Oneg:false,ABpos:true,ABneg:false},facilities:['Trauma Center','Blood Bank','ICU','General Surgery','Orthopaedics','Gynecology'],schemes:['Aarogyasri','PM-JAY','BPL Free','EHS'],reviews:[{name:'Srinivas R',text:'Good trauma care. Doctors are experienced and treatment is free for poor patients.'},{name:'Kavita M',text:'Government hospital doing great work. My husband was treated here after fracture.'}]},
+];
+const hospUserReviews={};
+const hospStars={};
+let currentFilter='all';
+
+function filterHosp(btn,filter){
+  document.querySelectorAll('.hfbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');currentFilter=filter;renderHospitals();
+}
+function renderHospitals(){
+  const el=document.getElementById('hosp-list');if(!el)return;
+  const filtered=currentFilter==='all'?HOSPS:HOSPS.filter(h=>h.type===currentFilter);
+  el.innerHTML=filtered.map((h,rawI)=>{
+    const i=HOSPS.indexOf(h);
+    const tb=h.type==='govt'?'ht-g':h.type==='private'?'ht-b':'ht-v';
+    const tn=h.type==='govt'?'Government — Free':h.type==='private'?'Private — Affordable':'NGO — Subsidized';
+    const userRevs=(hospUserReviews[i]||[]).map(r=>`<div class="review-mini">💬 ${r}</div>`).join('');
+    const s=hospStars[i]||0;
+    const starBtns=[1,2,3,4,5].map(n=>`<button class="star-btn${n<=s?' lit':''}" onclick="rateStar(${i},${n})">★</button>`).join('');
+    // Availability pills
+    const icuFree=h.beds.icu.free;
+    const icuClass=icuFree===0?'avail-red':icuFree<=5?'avail-yellow':'avail-green';
+    const icuText=icuFree===0?'ICU Full':`${icuFree} ICU Free`;
+    const otFree=h.beds.ot.free;
+    const otClass=otFree===0?'avail-red':otFree<=2?'avail-yellow':'avail-green';
+    const hasBlood=Object.entries(h.blood).filter(([k,v])=>v).slice(0,2).map(([k])=>k.replace('pos','+').replace('neg','-')).join(' · ');
+    return `<div class="fhc" onclick="openModal(${i})">
+      <div class="fhc-img"><img src="${h.img}" alt="${h.name}" loading="lazy"/><div class="fhc-fade"></div><span class="fhc-badge ${tb}">${tn}</span></div>
+      <div class="fhc-body">
+        <div class="fhc-name">${h.name}</div>
+        <div class="fhc-loc">📍 ${h.loc}</div>
+        <div class="fhc-stars">${h.ratingText} ${h.rating}/5</div>
+        <div class="fhc-cost">${h.cost}</div>
+        <div class="fhc-avail">
+          <span class="avail-pill ${icuClass}"><span class="avail-dot"></span>${icuText}</span>
+          <span class="avail-pill ${otClass}"><span class="avail-dot"></span>${otFree} OT Free</span>
+          ${hasBlood?`<span class="avail-pill avail-green"><span class="avail-dot"></span>🩸 ${hasBlood}</span>`:''}
+        </div>
+        <button class="fhc-detail-btn" onclick="openModal(${i});event.stopPropagation()">🔍 View Beds, Blood & Details</button>
+        <div class="review-row">
+          ${userRevs}
+          <div class="review-star-row">${starBtns}</div>
+          <div class="review-inp">
+            <input class="finp" id="rinp-${i}" placeholder="Write a review..." onclick="event.stopPropagation()" style="font-size:.72rem;padding:.35rem .65rem;"/>
+            <button class="btn btn-ghost btn-sm" onclick="addReview(${i});event.stopPropagation()" style="padding:.35rem .75rem;font-size:.72rem;">Post</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function rateStar(hi,s){hospStars[hi]=s;renderHospitals();}
+function addReview(hi){
+  const inp=document.getElementById('rinp-'+hi);
+  const txt=inp.value.trim();if(!txt)return;
+  if(!hospUserReviews[hi])hospUserReviews[hi]=[];
+  hospUserReviews[hi].unshift(txt+' — You');
+  inp.value='';renderHospitals();
+}
+
+// ===== HOSPITAL MODAL =====
+function openModal(idx){
+  const h=HOSPS[idx];
+  const bloodEntries=Object.entries(h.blood);
+  const bloodHTML=bloodEntries.map(([type,avail])=>{
+    const label=type.replace('pos','+').replace('neg','-');
+    const cls=avail?'bs-ok':'bs-no';
+    const statusText=avail?'✓ Available':'✗ Not Available';
+    return `<div class="blood-chip"><div class="blood-type">${label}</div><div class="blood-status ${cls}">${avail?'✓ Avail':'✗ N/A'}</div></div>`;
+  }).join('');
+  const bedRows=[
+    {label:'ICU Beds',data:h.beds.icu},
+    {label:'General Ward',data:h.beds.general},
+    {label:'Emergency',data:h.beds.emergency},
+    {label:'Operation Theatre',data:h.beds.ot},
+  ].map(({label,data})=>{
+    const pct=Math.round((data.free/data.total)*100);
+    const cls=data.free===0?'bed-full':data.free<=Math.ceil(data.total*.15)?'bed-limited':'bed-avail';
+    const barColor=data.free===0?'#ef4444':data.free<=Math.ceil(data.total*.15)?'#f59e0b':'#10b981';
+    const status=data.free===0?'Full':data.free<=Math.ceil(data.total*.15)?`${data.free} limited`:data.free+' available';
+    return `<div class="bed-row"><span class="bed-label">${label}</span><div class="bed-bar"><div class="bed-fill" style="width:${pct}%;background:${barColor};"></div></div><span class="bed-count ${cls}">${status}</span></div>`;
+  }).join('');
+  const facilityTags=h.facilities.map(f=>`<span class="tag tag-b" style="margin:.15rem;">${f}</span>`).join('');
+  const schemeTags=h.schemes.map(s=>`<span class="tag tag-g" style="margin:.15rem;">${s}</span>`).join('');
+  const allReviews=[...(hospUserReviews[idx]||[]).map(r=>({name:'You',text:r})),...h.reviews];
+  const reviewsHTML=allReviews.map(r=>`<div class="review-item"><div class="review-name">👤 ${r.name}</div><div class="review-text">${r.text}</div></div>`).join('');
+  const tb=h.type==='govt'?'ht-g':h.type==='private'?'ht-b':'ht-v';
+  const tn=h.type==='govt'?'Government — Free':h.type==='private'?'Private — Affordable':'NGO — Subsidized';
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-img-wrap">
+      <img class="modal-img" src="${h.img}" alt="${h.name}"/>
+      <div class="modal-img-overlay"></div>
+      <div class="modal-img-badges">
+        <span class="hs-tag ${tb}">${tn}</span>
+        <span class="hs-tag" style="background:rgba(29,110,245,.25);color:#93c5fd;border:1px solid rgba(29,110,245,.3);">Est. ${h.established}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">${h.name}</div>
+          <div class="modal-loc">📍 ${h.address}</div>
+          <div class="modal-rating"><span style="color:#f59e0b;">${h.ratingText}</span><span style="font-size:.82rem;font-weight:600;">${h.rating}/5</span></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-info-grid">
+        <div class="mig-item"><div class="mig-label">Cost</div><div class="mig-value">${h.cost}</div></div>
+        <div class="mig-item"><div class="mig-label">Phone</div><div class="mig-value" style="color:#60a5fa;cursor:pointer;" onclick="window.location.href='tel:${h.phone}'">${h.phone}</div></div>
+      </div>
+      <div style="margin-top:1rem;"><div style="font-size:.7rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;">Facilities</div>${facilityTags}</div>
+      <div style="margin-top:.75rem;"><div style="font-size:.7rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;">Accepted Schemes & Insurance</div>${schemeTags}</div>
+      <div class="modal-sections">
+        <div class="msec">
+          <div class="msec-title">🛏️ Live Bed Availability</div>
+          ${bedRows}
+          <div style="font-size:.68rem;color:var(--sub);margin-top:.5rem;">Last updated: Just now</div>
+        </div>
+        <div class="msec">
+          <div class="msec-title">🩸 Blood Bank Status</div>
+          <div class="blood-grid">${bloodHTML}</div>
+          <div style="font-size:.68rem;color:var(--sub);margin-top:.75rem;">Call <strong style="color:#60a5fa;">${h.phone}</strong> to confirm availability before visiting.</div>
+        </div>
+      </div>
+      <div class="modal-reviews">
+        <div style="font-size:.76rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem;">Patient Reviews</div>
+        ${reviewsHTML}
+        <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+          <input class="finp" id="modal-review-inp" placeholder="Add your review..." style="font-size:.78rem;padding:.42rem .75rem;"/>
+          <button class="btn btn-ghost btn-sm" onclick="addModalReview(${idx})">Post</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-p" onclick="window.location.href='tel:${h.phone}'">📞 Call Hospital</button>
+        <button class="btn btn-g" onclick="closeModal();go('fund')">💰 Fund Schemes</button>
+        <button class="btn btn-ghost" onclick="closeModal();go('complaint')">📋 Report Issue</button>
+        <button class="btn btn-r btn-sm" onclick="sos()">🚨 Call 108</button>
+      </div>
+    </div>`;
+  document.getElementById('hosp-modal').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function addModalReview(idx){
+  const inp=document.getElementById('modal-review-inp');
+  const txt=inp.value.trim();if(!txt)return;
+  if(!hospUserReviews[idx])hospUserReviews[idx]=[];
+  hospUserReviews[idx].unshift(txt);
+  inp.value='';openModal(idx);
+}
+function closeModal(){
+  document.getElementById('hosp-modal').classList.remove('on');
+  document.body.style.overflow='';
+}
+function closeModalOut(e){if(e.target===document.getElementById('hosp-modal'))closeModal();}
+
+// ===== COMPLAINT =====
+function doComplaint(){
+  const h=document.getElementById('ch').value,d=document.getElementById('cd').value,desc=document.getElementById('cdesc').value,n=document.getElementById('cn').value;
+  if(!h||!d||!desc||!n){alert('Please fill all required fields!');return;}
+  const id=Math.floor(Math.random()*9000)+1000;
+  document.getElementById('c-id').textContent=id;
+  document.getElementById('c-form-wrap').style.display='none';
+  document.getElementById('c-done').classList.add('on');
+  setL(lang);
+}
+function resetC(){
+  document.getElementById('c-form-wrap').style.display='block';
+  document.getElementById('c-done').classList.remove('on');
+  ['ch','cd','cdesc','cn','cp'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ===== DOCTORS =====
+function callDoc(n,num){if(confirm(`Call ${n} at ${num}?`))window.location.href='tel:'+num.replace(/[^0-9+]/g,'');}
+function chatDoc(n){
+  document.getElementById('cb-win').classList.add('on');
+  document.getElementById('cb-badge').style.display='none';
+  setTimeout(()=>{cbAddBot(`Hello! You're connected with ${n} for a second opinion. 👨‍⚕️\n\nPlease describe:\n• What injury happened\n• What the hospital doctor suggested\n• Any surgery or tests recommended\n\nI'll provide independent guidance.`);},300);
+}
+
+// ===== CHATBOT =====
+let cbHist=[],cbBusy=false;
+const SYS=`You are HealthJustice AI — a bilingual (English + Telugu) medical guidance chatbot for accident patients in India.
+
+FORMAT: Always reply in BOTH languages:
+[English answer here — clear, concise]
+
+---TELUGU---
+[Same answer in Telugu script]
+
+CRITICAL RULES:
+1. HEAD INJURY + SURGERY: Always say surgery is USUALLY NOT immediately needed unless CT scan confirms brain bleed. Mild-moderate head injuries need observation first, NOT immediate surgery.
+2. Hospital bill seems too high → flag it as suspicious, suggest demanding itemized bill.
+3. Doctor opinion mismatch → call it a RED FLAG, recommend second opinion and complaint.
+4. Always mention: 108 ambulance, 1800-180-1104 helpline.
+5. Keep responses under 180 words per language. Be warm and calm.
+6. Mention HealthJustice features when relevant.`;
+
+function toggleCB(){document.getElementById('cb-win').classList.toggle('on');document.getElementById('cb-badge').style.display='none';}
+function chipQ(el){document.getElementById('cb-inp').value=el.textContent;cbSend();}
+function cbAddBot(txt){
+  const m=document.getElementById('cb-msgs');
+  const d=document.createElement('div');d.className='cm cm-b';
+  d.innerHTML=txt.replace(/\n/g,'<br>').replace(/---TELUGU---/g,'<hr style="border-color:rgba(255,255,255,.08);margin:.35rem 0;"/><span style="font-size:.64rem;color:var(--p3);font-weight:700;">తెలుగు</span>');
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+  speak(txt.split('---TELUGU---')[0].replace(/<[^>]*>/g,'').substring(0,160));
+}
+function cbAddUser(txt){
+  const m=document.getElementById('cb-msgs');
+  const d=document.createElement('div');d.className='cm cm-u';d.textContent=txt;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+async function cbSend(){
+  const inp=document.getElementById('cb-inp');
+  const txt=inp.value.trim();if(!txt||cbBusy)return;
+  cbAddUser(txt);inp.value='';cbBusy=true;
+  document.getElementById('cb-typing').style.display='block';
+  document.getElementById('cb-send-btn').disabled=true;
+  document.getElementById('cb-st').textContent='AI thinking...';
+  cbHist.push({role:'user',content:txt});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:SYS,messages:cbHist.slice(-10)})});
+    const data=await r.json();
+    const rep=data.content?.[0]?.text||'Please try again. Emergency: call 108.\n\n---TELUGU---\nదయచేసి మళ్ళీ ప్రయత్నించండి. 108 కాల్.';
+    cbHist.push({role:'assistant',content:rep});
+    document.getElementById('cb-typing').style.display='none';
+    document.getElementById('cb-st').textContent='Online · Powered by Claude AI';
+    cbAddBot(rep);
+  }catch{
+    document.getElementById('cb-typing').style.display='none';
+    document.getElementById('cb-st').textContent='Online · Powered by Claude AI';
+    cbAddBot('Network error. Please try again.\nEmergency: Call 108.\n\n---TELUGU---\nనెట్‌వర్క్ సమస్య. అత్యవసరం: 108 కాల్.');
+  }
+  cbBusy=false;document.getElementById('cb-send-btn').disabled=false;
+}
+
+// ===== VOICE =====
+let vRec=null,cbVRec=null;
+function speak(txt){
+  if(!txt||!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt.replace(/[^\w\s.,?!\-₹]/g,' ').substring(0,200));
+  u.lang='en-IN';u.rate=.92;u.pitch=1;window.speechSynthesis.speak(u);
+}
+function toggleVoice(){
+  const btn=document.getElementById('v-mic');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById('v-st').textContent='⚠️ Please use Chrome browser for voice support';return;}
+  if(vRec){vRec.stop();vRec=null;btn.classList.remove('hot');btn.textContent='🎙️';document.getElementById('v-st').textContent='Tap mic to try again';return;}
+  vRec=new SR();vRec.lang='en-IN';vRec.continuous=false;vRec.interimResults=true;
+  btn.classList.add('hot');btn.textContent='⏹️';
+  document.getElementById('v-st').textContent='🔴 Listening... Speak now!';
+  document.getElementById('v-st').classList.add('active');
+  document.getElementById('v-trans').textContent='...';
+  vRec.onresult=async(e)=>{
+    const t=Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('v-trans').textContent='🗣️ "'+t+'"';
+    if(e.results[e.results.length-1].isFinal){vRec.stop();vRec=null;btn.classList.remove('hot');btn.textContent='🎙️';document.getElementById('v-st').textContent='🤖 AI analyzing...';await processVQ(t);}
+  };
+  vRec.onerror=(e)=>{vRec=null;btn.classList.remove('hot');btn.textContent='🎙️';document.getElementById('v-st').classList.remove('active');document.getElementById('v-st').textContent=e.error==='not-allowed'?'⚠️ Mic permission denied.':'⚠️ Error: '+e.error;};
+  vRec.onend=()=>{vRec=null;btn.classList.remove('hot');btn.textContent='🎙️';document.getElementById('v-st').classList.remove('active');};
+  vRec.start();
+}
+async function processVQ(txt){
+  const rbox=document.getElementById('v-reply');rbox.classList.remove('on');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:350,system:SYS+'\n\nVOICE response — SHORT, natural — max 70 words per language. No bullet points.',messages:[{role:'user',content:txt}]})});
+    const data=await r.json();
+    const rep=data.content?.[0]?.text||'Please try again or call 108 for emergency.';
+    document.getElementById('v-st').textContent='✅ Response ready — playing audio';
+    document.getElementById('v-st').classList.remove('active');
+    rbox.innerHTML=rep.replace(/\n/g,'<br>').replace(/---TELUGU---/g,'<hr style="border-color:rgba(255,255,255,.08);margin:.35rem 0;"/><strong style="font-size:.68rem;color:var(--p3);">తెలుగు</strong>');
+    rbox.classList.add('on');
+    speak(rep.split('---TELUGU---')[0]);
+    document.getElementById('cb-win').classList.add('on');
+    cbAddUser('🎙️ '+txt);
+    cbHist.push({role:'user',content:txt});cbHist.push({role:'assistant',content:rep});
+    cbAddBot(rep);
+  }catch{
+    document.getElementById('v-st').textContent='⚠️ Network error. Try again.';
+    document.getElementById('v-st').classList.remove('active');
+    rbox.innerHTML='⚠️ Network error. For emergency: Call 108 immediately.';rbox.classList.add('on');
+  }
+}
+function runVCmd(cmd){
+  document.getElementById('v-trans').textContent='🗣️ "'+cmd+'"';
+  document.getElementById('v-st').textContent='🤖 AI analyzing...';
+  document.getElementById('v-reply').classList.remove('on');
+  processVQ(cmd);
+}
+function cbVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Please use Chrome browser for voice.');return;}
+  const btn=document.getElementById('cb-vbtn');
+  if(cbVRec){cbVRec.stop();cbVRec=null;btn.textContent='🎙️ Voice';btn.classList.remove('on');return;}
+  cbVRec=new SR();cbVRec.lang='en-IN';
+  btn.textContent='🔴 Stop';btn.classList.add('on');
+  cbVRec.onresult=(e)=>{document.getElementById('cb-inp').value=e.results[0][0].transcript;cbVRec.stop();cbVRec=null;btn.textContent='🎙️ Voice';btn.classList.remove('on');cbSend();};
+  cbVRec.onerror=()=>{cbVRec=null;btn.textContent='🎙️ Voice';btn.classList.remove('on');};
+  cbVRec.onend=()=>{cbVRec=null;btn.textContent='🎙️ Voice';btn.classList.remove('on');};
+  cbVRec.start();
+}
+
+// Keyboard ESC to close modal
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</div>
+</body>
+</html>
